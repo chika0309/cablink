@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CabLink パンフレット</title>
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<style>
+  /* 多くのプリンターは用紙の端まで印刷できないので、四辺に8mmの余白をとる */
+  @page { size: A4 portrait; margin: 8mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #d9dee3;
+    color: #1c2b36;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .toolbar { text-align: center; padding: 12px; font-family: sans-serif; }
+  .toolbar button { font: inherit; font-weight: 700; padding: 10px 22px; border: 0; border-radius: 8px; background: #16425b; color: #fff; cursor: pointer; }
+  .toolbar a { margin-left: 14px; color: #16425b; }
+  .toolbar p { margin: 8px 0 0; font-size: 13px; color: #44515c; }
+  /* A4（210×297mm）から余白8mmずつを引いた 194×281mm に、さらに少し余裕を持たせる */
+  .page {
+    width: 194mm;
+    height: 278mm;
+    margin: 0 auto 16px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 12pt;
+    line-height: 1.6;
+    border-radius: 3mm;
+  }
+  .hero {
+    background: linear-gradient(160deg, #0f2c3d, #16425b);
+    color: #fff;
+    padding: 6mm 10mm 5.5mm;
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    border-radius: 3mm 3mm 0 0;
+  }
+  .hero img { width: 24mm; height: 24mm; border-radius: 5mm; flex: none; }
+  .hero h1 { margin: 0; font-size: 34pt; line-height: 1; }
+  .hero .ruby { font-size: 11pt; opacity: .85; margin-left: 3mm; font-weight: 400; }
+  .hero .sub { margin: 2.5mm 0 0; font-size: 14pt; font-weight: 700; line-height: 1.4; }
+  .body { padding: 6mm 10mm 0; flex: 1; display: flex; flex-direction: column; }
+  .lead { font-size: 13.5pt; font-weight: 700; margin: 0 0 5mm; line-height: 1.55; }
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm; }
+  .feature { border: 0.7mm solid #d5dee5; border-radius: 3mm; padding: 2.5mm 3mm; text-align: center; }
+  .feature .ic { display: block; font-size: 20pt; line-height: 1.2; }
+  .feature b { font-size: 13pt; }
+  .feature p { margin: 1mm 0 0; font-size: 10.5pt; line-height: 1.45; }
+  h2 { font-size: 15pt; margin: 0 0 3mm; padding-left: 3mm; border-left: 3mm solid #16425b; line-height: 1.3; }
+  .start { display: grid; grid-template-columns: 1fr 50mm; gap: 6mm; margin-bottom: 5mm; align-items: start; }
+  .steps { margin: 0; padding-left: 7mm; font-size: 12.5pt; line-height: 1.55; }
+  .steps li { margin: 1.5mm 0; }
+  .qrbox { border: 0.7mm solid #1c2b36; border-radius: 3mm; text-align: center; padding: 3mm 2mm; }
+  .qrbox .t { font-weight: 700; font-size: 11.5pt; margin: 0 0 1mm; }
+  .qrbox svg { display: block; margin: 0 auto; }
+  .qrbox .url { font-family: Consolas, "Courier New", monospace; font-weight: 700; font-size: 8.5pt; margin: 1mm 0 0; overflow-wrap: anywhere; }
+  .home { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 5mm; }
+  .home .box { background: #eef4f7; border-radius: 3mm; padding: 3mm 4mm; }
+  .home h3 { margin: 0 0 1mm; font-size: 13pt; }
+  .home p { margin: 0; font-size: 11pt; line-height: 1.55; }
+  .home .must { display: block; margin-top: 1.5mm; font-weight: 700; color: #8a4f00; }
+  .droid { display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: center; margin: -2mm 0 4mm; padding: 2mm 3mm 2mm 4mm; background: #f3fbf6; border-left: 2mm solid #3ddc84; border-radius: 3mm; }
+  .droid[hidden] { display: none; }
+  .with-app .feature .ic { display: inline; font-size: 14pt; margin-right: 1mm; }
+  .with-app .feature { padding: 2mm 2mm; }
+  .droid b { font-size: 12pt; }
+  .droid p { margin: 0.5mm 0 0; font-size: 10pt; line-height: 1.45; }
+  .droid svg { display: block; }
+  .notes { margin: 0; padding-left: 6mm; font-size: 12pt; line-height: 1.55; }
+  .notes li { margin: 1mm 0; }
+  .foot {
+    margin-top: auto;
+    background: #16425b;
+    color: #fff;
+    text-align: center;
+    padding: 4mm;
+    font-weight: 700;
+    font-size: 12.5pt;
+    border-radius: 0 0 3mm 3mm;
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .page { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" id="print">🖨 印刷する（A4）</button>
+  <a href="about.html">ご案内ページへ戻る</a>
+  <p>印刷の設定は「用紙：A4」「倍率：100%（実際のサイズ）」にしてください。</p>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <img src="assets/icon-512.png" alt="">
+    <div>
+      <h1>CabLink<span class="ruby">キャブリンク</span></h1>
+      <p class="sub">運行管理者と乗務員をつなぐ<br>スマートフォンのメッセージアプリ</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <p class="lead">連絡や写真のやり取りを、スマートフォンでかんたんに。<br>あなたのやり取りは、ほかの乗務員には見えません。</p>
+
+    <div class="features">
+      <div class="feature"><b><span class="ic">💬</span>メッセージ</b><p>運行管理者と連絡</p></div>
+      <div class="feature"><b><span class="ic">📷</span>写真・書類</b><p>写真やPDFも送れる</p></div>
+      <div class="feature"><b><span class="ic">👍</span>定型文</b><p>ボタン1つで返信</p></div>
+      <div class="feature"><b><span class="ic">🔔</span>通知</b><p>新着をお知らせ</p></div>
+    </div>
+
+    <h2>はじめかた</h2>
+    <div class="start">
+      <ol class="steps">
+        <li>運行管理者から<b>「配布用紙」</b>を受け取ります。</li>
+        <li>用紙のQRコードを<b>カメラで読み取り</b>ます。</li>
+        <li>初期パスワードでログインし、<b>新しいパスワード</b>（英字＋数字で8文字以上）に変えます。</li>
+        <li>ホーム画面に追加して、<b>「通知をオンにする」</b>を押します。</li>
+      </ol>
+      <div class="qrbox">
+        <p class="t">CabLinkを開く</p>
+        <div id="qr"></div>
+        <p class="url" id="url"></p>
+      </div>
+    </div>
+
+    <h2>ホーム画面への追加</h2>
+    <div class="home">
+      <div class="box">
+        <h3>iPhone</h3>
+        <p>Safariの共有ボタン（□↑）→「ホーム画面に追加」→「追加」
+          <span class="must">※追加しないと通知が届きません</span></p>
+      </div>
+      <div class="box">
+        <h3>Android</h3>
+        <p>Chromeの右上「︙」→「アプリをインストール」→「インストール」</p>
+      </div>
+    </div>
+    <div class="droid" id="droid" hidden>
+      <div>
+        <b>📱 Androidの方は「Androidアプリ版」も使えます</b>
+        <p>画面・使い方は同じで、通知が「CabLink」アプリとして確実に届きます。WEB版との違いと入れ方は、右のQRコード（またはログイン画面の「Androidスマホの方へ」）から。</p>
+      </div>
+      <div id="qr-droid"></div>
+    </div>
+
+    <h2>ご注意</h2>
+    <ul class="notes">
+      <li><b>走行中は操作しないでください。</b>停車してから確認しましょう。</li>
+      <li>パスワードを忘れたときは、運行管理者に再発行を頼んでください。</li>
+    </ul>
+  </div>
+
+  <div class="foot">わからないことがあれば、運行管理者にお問い合わせください。</div>
+</div>
+
+<script src="assets/qr.js"></script>
+<script>
+  (function () {
+    var url = new URL('./', location.href).href;
+    document.getElementById('url').textContent = url;
+    document.getElementById('qr').append(QR.toSvg(url, '42mm'));
+    document.getElementById('print').addEventListener('click', function () { window.print(); });
+    // Androidアプリ（app/cablink.apk）を配布しているサーバーでだけ、アプリ版の案内を出す
+    fetch('app/cablink.apk', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return;
+      // 1枚に収まるよう、機能の欄とQRコードを少し小さくする
+      document.querySelector('.page').classList.add('with-app');
+      document.getElementById('qr').replaceChildren(QR.toSvg(url, '34mm'));
+      document.getElementById('qr-droid').append(QR.toSvg(url + 'android.html', '18mm'));
+      document.getElementById('droid').hidden = false;
+    }).catch(function () {});
+  })();
+</script>
+</body>
+</html>

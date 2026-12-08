@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16425b">
+<meta name="robots" content="noindex">
+<title>CabLinkのご案内</title>
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<style>
+  :root {
+    --navy: #16425b;
+    --navy-deep: #0f2c3d;
+    --ink: #2c2c2c;
+    --muted: #5d6f7c;
+    --line: #e3e8ee;
+    --bg: #f2f5f8;
+    --accent: #1f7a8c;
+    --green: #13896f;
+    --warn-bg: #fff8e6;
+    --warn-line: #f0b429;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
+    color: #fff;
+    text-align: center;
+    padding: 28px 20px 26px;
+  }
+  header img { width: 72px; height: 72px; border-radius: 16px; display: block; margin: 0 auto 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+  header h1 { margin: 0; font-size: 1.9rem; letter-spacing: .02em; }
+  header .tagline { margin: 8px 0 0; font-weight: 700; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 16px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 8px; }
+  .btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    border-radius: 10px;
+    padding: 14px 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+  .btn small { display: block; font-weight: 400; font-size: .78rem; opacity: .9; }
+  .btn-open { background: #1f6fb2; }
+  .btn-print { background: var(--green); }
+  .note { font-size: .9rem; color: var(--muted); margin: 6px 0 16px; }
+  section {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+  h2 { color: #0b3d75; font-size: 1.2rem; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1rem; margin: 16px 0 6px; }
+  .features { list-style: none; margin: 0; padding: 0; }
+  .features li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .features li:last-child { border-bottom: 0; }
+  .features b { display: block; }
+  ol, ul { padding-left: 1.4em; margin: 6px 0; }
+  li { margin: 4px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .box h3 { margin-top: 0; }
+  .tip { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+  dt { font-weight: 700; margin-top: 12px; }
+  dd { margin: 2px 0 0; }
+  .btn-droid { background: var(--green); margin-top: 12px; }
+  .droid { border-left: 6px solid #3ddc84; }
+  .droid-mini { margin: 8px 0 0; font-size: .9rem; background: #f3fbf6; border-radius: 8px; padding: 6px 10px; }
+  [hidden] { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 8px 16px 28px; }
+  @media (max-width: 600px) {
+    .actions, .two { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/icon-192.png" alt="">
+  <h1>CabLink</h1>
+  <p class="tagline">運行管理者と乗務員を、スマートフォンでつなぐ<br>メッセージアプリです。</p>
+</header>
+
+<div class="wrap">
+  <div class="actions">
+    <a class="btn btn-open" href="./">💬 CabLinkを開く<small>iPhone・Android・パソコン</small></a>
+    <a class="btn btn-print" href="pamphlet.html">🖨 パンフレット（A4）<small>印刷して配布できます</small></a>
+  </div>
+  <p class="note">🔑 ログインには、運行管理者から受け取る「乗務員CD」と「初期パスワード」が必要です。</p>
+
+  <section>
+    <h2>できること</h2>
+    <ul class="features">
+      <li><b>💬 運行管理者とメッセージのやり取り</b>文字のメッセージを送ったり受け取ったりできます。全員あて・勤務形態ごと・個人あての連絡も届きます。</li>
+      <li><b>📷 写真や書類の送受信</b>写真やPDF・Word・Excelなどのファイルを送れます。大きな写真は自動で小さくしてから送ります。</li>
+      <li><b>👍 定型文でかんたん返信</b>「了解しました」「到着しました」など、よく使う文をボタン1つで送れます。文字を打つのが難しいときに便利です。</li>
+      <li><b>🔔 新着メッセージの通知</b>アプリを閉じていても、新しいメッセージが届くとスマートフォンに通知されます。</li>
+      <li><b>🔒 ほかの乗務員には見えません</b>あなたと運行管理者とのやり取りは、ほかの乗務員からは見えません。</li>
+      <li><b>💾 残したいものは端末に保存</b>メッセージや添付ファイルは一定期間で自動的に消えます。残したいものは、文章は「📝 文章を保存」、添付ファイルは「📎 〇〇を保存」で保存できます。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>はじめかた</h2>
+    <ol>
+      <li>運行管理者から、乗務員CDと初期パスワードが書かれた「配布用紙」を受け取ります。</li>
+      <li>用紙のQRコードをスマートフォンのカメラで読み取ります（または上の「CabLinkを開く」を押します）。</li>
+      <li>初期パスワードを入力して「ログイン」を押します。無線番号は入力しなくてもかまいません。</li>
+      <li>新しいパスワード（英字＋数字で8文字以上）を決めて変更します。次回からは新しいパスワードでログインします。</li>
+      <li>下の手順でホーム画面に追加し、ホーム画面のCabLinkから開きます。</li>
+      <li>「メニュー」→「通知をオンにする」を押して「許可」を選びます。「テスト通知を送る」で届くか確かめられます。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>ホーム画面への追加</h2>
+    <p>ホーム画面に追加すると、アイコンから1回で開けます。<b>iPhoneは、ホーム画面に追加したCabLinkでないと通知を受け取れません。</b></p>
+    <div class="two">
+      <div class="box">
+        <h3>iPhone の場合</h3>
+        <ol>
+          <li>Safari でCabLinkを開きます。</li>
+          <li>共有ボタン（四角から上向きの矢印）を押します。</li>
+          <li>メニューを下へ送り、「ホーム画面に追加」を押します。</li>
+          <li>右上の「追加」を押します。</li>
+          <li>ホーム画面のCabLinkから開き、もう一度ログインします。</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>Android の場合</h3>
+        <ol>
+          <li>Chrome でCabLinkを開きます。</li>
+          <li>右上のメニュー（︙）を押します。</li>
+          <li>「アプリをインストール」または「ホーム画面に追加」を押します。</li>
+          <li>確認の画面で「インストール」を押します。</li>
+        </ol>
+        <p class="app-only droid-mini" hidden>📱 Androidは、このほかに<b>「Androidアプリ版」</b>も使えます（下の「Androidアプリ版」）。</p>
+      </div>
+    </div>
+    <p class="note">iOS 16.4 以降で通知を使えます。LINE などのアプリの中で開いた場合は、先に「ブラウザで開く」を選んでください。</p>
+  </section>
+
+  <section class="app-only droid" hidden>
+    <h2>📱 Androidアプリ版（Androidのみ）</h2>
+    <p>Androidスマートフォンでは、上の「ホーム画面への追加」（WEB版）のほかに、<b>CabLinkのAndroidアプリ</b>も使えます。どちらも同じCabLinkで、画面・使い方・メッセージは同じです。</p>
+    <ul>
+      <li><b>通知が「CabLink」アプリとして届きます。</b>通知の設定も「設定」→「アプリ」→「CabLink」でわかりやすく、通知を確実に受け取りたい方におすすめです。</li>
+      <li>アプリはこのサーバーから直接ダウンロードします（Playストアにはありません）。Android 8 以降と Chrome が必要です。</li>
+      <li>iPhone では使えません。iPhone の方は、上の手順でホーム画面に追加してください。</li>
+    </ul>
+    <a class="btn btn-droid" href="android.html">WEB版との違いと、アプリの入れ方<small>ダウンロードと手順のページへ</small></a>
+  </section>
+
+  <section>
+    <h2>使い方のポイント</h2>
+    <dl>
+      <dt>送信先</dt>
+      <dd>ふだんは「標準設定」のままで大丈夫です。運行管理者だけ、オペレーターだけに送りたいときに切り替えます。アプリを開き直すと標準設定に戻ります。</dd>
+      <dt>削除と取り消し</dt>
+      <dd>受け取ったメッセージは、ごみ箱のマークで自分の画面から消せます。送ったメッセージも、ごみ箱のマークで取り消せます（相手の画面からも消えます）。</dd>
+      <dt>自動ログアウト</dt>
+      <dd>勤務形態ごとに決められた時間がたつと、自動でログアウトします。残り時間は画面の右上に表示されます。</dd>
+      <dt>パスワードを忘れたとき</dt>
+      <dd>運行管理者にパスワードの再発行を依頼してください。5回間違えると、しばらくログインできなくなります。</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>運行管理者・オペレーターの方へ</h2>
+    <ul>
+      <li>パソコンのブラウザ（Chrome・Edge）で使えます。</li>
+      <li>「トーク」で乗務員ごとのやり取り、「まとめて送信」で全員・勤務形態・選んだ乗務員への一斉連絡と既読の確認ができます。</li>
+      <li>「接続状況」で、誰がログインしているか、通知をオンにしているかを確認できます。</li>
+      <li>運行管理者は「アカウント」で乗務員の登録（CSVでの一括登録も可）や、配布用紙の印刷ができます。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>ご利用にあたって</h2>
+    <ul>
+      <li>走行中は操作しないでください。メッセージの確認や送信は、安全な場所に停車してからお願いします。</li>
+      <li>パスワードはほかの人に教えないでください。配布用紙は、パスワードを変更したら処分してください。</li>
+      <li>通知にはメッセージの一部が表示されます。気になる場合は、スマートフォンの設定で表示を変えられます。</li>
+    </ul>
+    <div class="tip">わからないことがあれば、運行管理者にお問い合わせください。</div>
+  </section>
+</div>
+<footer>CabLink</footer>
+<script>
+  // Androidアプリ（app/cablink.apk）を配布しているサーバーでだけ、アプリ版の案内を出す
+  fetch('app/cablink.apk', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    if (r.ok) document.querySelectorAll('.app-only').forEach(function (el) { el.hidden = false; });
+  }).catch(function () {});
+</script>
+</body>
+</html>

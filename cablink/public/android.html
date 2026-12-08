@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16425b">
+<meta name="robots" content="noindex">
+<title>CabLink Androidアプリ版のご案内</title>
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<style>
+  :root { --navy: #16425b; --navy-deep: #0f2c3d; --ink: #2c2c2c; --muted: #5d6f7c; --line: #e3e8ee; --bg: #f2f5f8; --green: #13896f; --droid: #3ddc84; --warn-bg: #fff8e6; --warn-line: #f0b429; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif; line-height: 1.7; }
+  header { background: linear-gradient(160deg, var(--navy-deep), var(--navy)); color: #fff; text-align: center; padding: 24px 16px 22px; }
+  header img { width: 64px; height: 64px; border-radius: 14px; display: block; margin: 0 auto 8px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 6px 0 0; font-size: .95rem; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); padding: 18px 16px; margin-bottom: 16px; }
+  h2 { color: #0b3d75; font-size: 1.15rem; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 8px; vertical-align: top; text-align: left; }
+  thead th { background: #eef3f7; text-align: center; }
+  tbody th { background: #f7f9fb; width: 22%; font-weight: 700; }
+  td.app { background: #f3fbf6; }
+  ol, ul { padding-left: 1.4em; margin: 6px 0; }
+  li { margin: 6px 0; }
+  .btn { display: block; text-align: center; text-decoration: none; color: #fff; border-radius: 10px; padding: 14px 10px; font-weight: 700; font-size: 1.05rem; line-height: 1.4; border: 0; width: 100%; }
+  .btn small { display: block; font-weight: 400; font-size: .8rem; opacity: .92; }
+  .btn-app { background: var(--green); }
+  .btn-web { background: #1f6fb2; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lead { margin: 0 0 12px; }
+  .code { display: inline-block; font-family: Consolas, monospace; font-weight: 700; font-size: 1.1rem; background: #eef3f7; border-radius: 6px; padding: 0 8px; }
+  .tip { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: .92rem; }
+  .ui { display: inline-block; border: 1px solid #b9c4cc; border-radius: 6px; padding: 0 6px; background: #fff; font-weight: 700; font-size: .9em; white-space: nowrap; }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 4px 16px 28px; }
+  @media (max-width: 560px) {
+    .choices { grid-template-columns: 1fr; }
+    table { font-size: .84rem; }
+    th, td { padding: 6px 5px; }
+    tbody th { width: 17%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/icon-192.png" alt="">
+  <h1>Androidアプリ版のご案内</h1>
+  <p>Androidスマートフォンでは、CabLinkを<br>「WEB版」と「アプリ版」のどちらでも使えます。</p>
+</header>
+
+<div class="wrap">
+  <div id="ios-note" class="tip hidden">📱 iPhoneでは、アプリ版は使えません。<a href="./">CabLinkを開いて</a>、Safariの共有ボタン →「ホーム画面に追加」で使ってください。</div>
+  <div id="no-app" class="tip hidden">現在、Androidアプリ版は配布していません。<a href="./">WEB版</a>をお使いください。</div>
+
+  <section>
+    <h2>どちらを選べばいい？</h2>
+    <p class="lead">どちらも<b>同じCabLink</b>です。画面・使い方・メッセージは同じで、あとから乗り換えてもかまいません。<b>通知を確実に受け取りたい方は、アプリ版がおすすめ</b>です。</p>
+    <div class="choices">
+      <a class="btn btn-app app-only" href="#install">📱 アプリ版を入れる<small>下の「入れかた」へ進みます</small></a>
+      <a class="btn btn-web" id="web-link" href="./">🌐 WEB版で使う<small>このままログイン画面へ</small></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>WEB版とアプリ版のちがい</h2>
+    <table>
+      <thead><tr><th></th><th>WEB版</th><th>アプリ版（Androidのみ）</th></tr></thead>
+      <tbody>
+        <tr><th>入れかた</th><td>ChromeでCabLinkを開き、「︙」→「アプリをインストール」（またはそのままブラウザで使う）</td><td class="app">アプリ（cablink.apk）をダウンロードしてインストール</td></tr>
+        <tr><th>画面・機能</th><td colspan="2" style="text-align:center">同じです（メッセージ・資料・定型文など）</td></tr>
+        <tr><th>通知</th><td>Chromeの通知として届きます。機種や設定によっては、届きにくいことがあります</td><td class="app">「CabLink」アプリの通知として届きます。通知の設定も「設定」→「アプリ」→「CabLink」でわかりやすい</td></tr>
+        <tr><th>開きかた</th><td colspan="2" style="text-align:center">どちらもホーム画面の CabLink アイコンから</td></tr>
+        <tr><th>更新</th><td>自動</td><td class="app">画面と機能は自動。アプリそのものは、案内があったときだけ入れ直し</td></tr>
+        <tr><th>必要なもの</th><td>Chrome などのブラウザ</td><td class="app">Android 8 以降、Chrome（中で使います）</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="install" class="app-only">
+    <h2>アプリ版の入れかた</h2>
+    <a class="btn btn-app" id="dl" href="app/cablink.apk" download>⬇ アプリをダウンロード（cablink.apk）<small>約0.5MB</small></a>
+    <ol>
+      <li>上のボタンを押し、「ファイルをダウンロードしますか？」で <span class="ui">ダウンロード</span> を押します（「有害なファイルの可能性」と出ても <span class="ui">ダウンロード</span>）。</li>
+      <li>終わったら、画面下の <span class="ui">開く</span> を押します。（押しそびれたら、Chromeの「︙」→「ダウンロード」から cablink.apk を押します）</li>
+      <li>「この提供元からの不明なアプリは…」と出たら <span class="ui">設定</span> →「<b>この提供元のアプリを許可</b>」をオンにして、「←」で戻ります。</li>
+      <li><span class="ui">インストール</span> を押します。Playプロテクトの確認が出たら <span class="ui">詳細</span> → <span class="ui">インストールする</span>（このままインストール）を押します。</li>
+      <li>「インストールしました」と出たら <span class="ui">開く</span>。ホーム画面にも <b>CabLink</b> のアイコンができます。</li>
+      <li>アプリで <b>乗務員CD</b><span id="code-line" class="hidden">（あなたは <span class="code" id="code"></span>）</span>とパスワードを入れてログインし、「メニュー」→ <span class="ui">通知をオンにする</span> →「許可」を押します。</li>
+    </ol>
+    <div class="tip">💡 CabLinkのアプリは会社が配布しているもので、Playストアにはありません。そのため途中で「不明なアプリ」「Playプロテクト」の確認が出ますが、問題ありません。<b>このページ以外からダウンロードしたファイルは入れないでください。</b><br>
+    WEB版をホーム画面に追加していた方は、アプリを入れたあと、前のアイコンを消してかまいません。</div>
+  </section>
+
+  <section>
+    <h2>通知が来ないとき</h2>
+    <ol>
+      <li>「設定」→「アプリ」→「CabLink」（WEB版は「Chrome」）→「通知」がオンか確かめます。</li>
+      <li>CabLinkの「メニュー」で「通知をオンにする」を押し、「テスト通知を送る」で届くか確かめます。</li>
+      <li><b>設定はすべてオンなのに「通知がブロックされています」と出る、またはアプリを開くまで通知が出ない</b>ときは、Chrome の中の CabLink の情報が壊れていることがあります。
+        <ul>
+          <li>Chrome の「︙」→「設定」→「サイトの設定」→「すべてのサイト」→「<span class="js-host">example.com</span>」→「<b>削除</b>」を押します。</li>
+          <li>Chrome で CabLink を開いてログインし、「通知をオンにする」→「許可」。アプリを使う方は、アプリでも「通知をオンにする」を押します。</li>
+          <li>それでも直らないときは、「設定」→「アプリ」→「Chrome」→「ストレージとキャッシュ」→「ストレージを消去」をしてから、もう一度行います（ほかのサイトのログインも消えます）。</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>はじめてログインする方へ</h2>
+    <p class="lead">最初のログインでは、初期パスワードを新しいパスワード（英字＋数字で8文字以上）に変えます。WEB版・アプリ版のどちらで行ってもかまいません。わからないときは、運行管理者にお問い合わせください。</p>
+  </section>
+</div>
+<footer>CabLink</footer>
+<script>
+  (function () {
+    // 説明の中のサイト名を、開いているアドレスに合わせる
+    document.querySelectorAll('.js-host').forEach(function (el) { el.textContent = location.hostname; });
+    var code = new URLSearchParams(location.search).get('code');
+    if (code) {
+      code = code.slice(0, 30);
+      document.getElementById('web-link').href = './?code=' + encodeURIComponent(code);
+      document.getElementById('code').textContent = code;
+      document.getElementById('code-line').classList.remove('hidden');
+    }
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function hideApp() { document.querySelectorAll('.app-only').forEach(function (el) { el.classList.add('hidden'); }); }
+    if (ios) { document.getElementById('ios-note').classList.remove('hidden'); hideApp(); return; }
+    // アプリを置いていないサーバーでは、ダウンロードの案内を出さない
+    fetch('app/cablink.apk', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error();
+    }).catch(function () { document.getElementById('no-app').classList.remove('hidden'); hideApp(); });
+  })();
+</script>
+</body>
+</html>

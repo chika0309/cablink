@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16425b">
+<meta name="robots" content="noindex">
+<title>CabLinkのアドレスが変わりました</title>
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<style>
+  :root { --navy: #16425b; --navy-deep: #0f2c3d; --ink: #2c2c2c; --muted: #5d6f7c; --line: #e3e8ee; --bg: #f2f5f8; --warn-bg: #fff8e6; --warn-line: #f0b429; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif; line-height: 1.65; }
+  .toolbar { text-align: center; padding: 12px 16px 0; }
+  .toolbar button { font: inherit; font-weight: 700; padding: 8px 20px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; cursor: pointer; }
+  .toolbar p { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { background: linear-gradient(160deg, var(--navy-deep), var(--navy)); color: #fff; border-radius: 12px; padding: 18px 16px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  header p { margin: 0; }
+  .newurl { display: inline-block; margin-top: 8px; padding: 4px 10px; background: #fff; color: var(--navy); border-radius: 8px; font-family: Consolas, "Courier New", monospace; font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
+  .qr { background: #fff; border-radius: 10px; padding: 8px; text-align: center; color: var(--ink); font-size: .75rem; font-weight: 700; }
+  .qr svg { display: block; }
+  section { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); padding: 14px 16px; margin-top: 14px; }
+  h2 { color: #0b3d75; font-size: 1.1rem; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  ol, ul { padding-left: 1.4em; margin: 4px 0; }
+  li { margin: 4px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .two section { margin-top: 0; }
+  .tip { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: .95rem; }
+  .ui { display: inline-block; border: 1px solid #b9c4cc; border-radius: 6px; padding: 0 6px; background: #fff; font-weight: 700; font-size: .9em; white-space: nowrap; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; overflow-wrap: anywhere; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 10px 16px 24px; }
+  @media (max-width: 600px) { .two, header { grid-template-columns: 1fr; } .qr { justify-self: center; } }
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    body { background: #fff; font-size: 10pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { display: none; }
+    .wrap { max-width: none; padding: 0; }
+    section { box-shadow: none; border: 1px solid var(--line); padding: 8px 12px; margin-top: 8px; break-inside: avoid; }
+    .two { gap: 8px; margin-top: 8px; }
+    h2 { font-size: 11.5pt; margin-bottom: 4px; }
+    li { margin: 2px 0; }
+    .tip { margin-top: 8px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" id="print">🖨 印刷する（A4・1枚）</button>
+  <p>乗務員への配布・掲示に使えます。</p>
+</div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CabLinkのアドレスが変わりました</h1>
+      <p>これからは、次の新しいアドレスで開いてください。</p>
+      <span class="newurl" id="newurl">（読み込み中）</span>
+    </div>
+    <div class="qr"><div id="qr"></div>新しいアドレス</div>
+  </header>
+
+  <div class="tip">
+    <b>変わらないこと：</b>乗務員CD・パスワード・これまでのメッセージは、そのままです。<br>
+    <b>やること：</b>新しいアドレスで開いて、<b>もう一度ログイン</b>し、<b>「通知をオンにする」</b>を押し直してください（新しいアドレスは、ブラウザから見ると別のサイトになるためです）。
+  </div>
+
+  <div class="two" style="margin-top:14px">
+    <section>
+      <h2>📱 iPhone（ホーム画面に追加している方）</h2>
+      <ol>
+        <li>ホーム画面の古い <b>CabLink</b> のアイコンを長押しし、<span class="ui">Appを削除</span>（または「ホーム画面から削除」）。</li>
+        <li><b>Safari</b> で上のQRコードを読み取り、新しいアドレスを開きます。</li>
+        <li>共有ボタン（□↑）→ <span class="ui">ホーム画面に追加</span> → <span class="ui">追加</span>。</li>
+        <li>ホーム画面の新しい <b>CabLink</b> を開いてログインします。</li>
+        <li><span class="ui">メニュー</span> → <span class="ui">通知をオンにする</span> → <span class="ui">許可</span>。</li>
+      </ol>
+    </section>
+    <section>
+      <h2>🤖 Android</h2>
+      <p style="margin:0 0 4px"><b>CabLinkアプリを入れている方</b></p>
+      <ol>
+        <li>アプリを新しくします：Chrome で <span class="mono" id="apkurl">（新しいアドレス）app/cablink.apk</span> を開き、ダウンロードして <span class="ui">アップデート</span>。</li>
+        <li>アプリを開いてログインし、<span class="ui">メニュー</span> → <span class="ui">通知をオンにする</span>。</li>
+      </ol>
+      <p style="margin:6px 0 4px"><b>Chrome・ホーム画面のアイコンで使っている方</b></p>
+      <ol>
+        <li>古い CabLink のアイコンを長押しして削除します。</li>
+        <li>Chrome でQRコードを読み取り、新しいアドレスでログインします。</li>
+        <li>画面の案内で <span class="ui">インストール</span>（ホーム画面に追加）し、<span class="ui">通知をオンにする</span>。</li>
+      </ol>
+    </section>
+  </div>
+
+  <section>
+    <h2>💻 パソコン（運行管理者・オペレーター）</h2>
+    <ul>
+      <li>ブラウザのブックマーク（お気に入り）を、新しいアドレスに登録し直してください（オペレーターは <span class="mono" id="opurl">（新しいアドレス）operator.php</span>）。</li>
+      <li>新しいアドレスでログインし、<span class="ui">メニュー</span> → <span class="ui">通知をオンにする</span> を押し直します。</li>
+      <li>タクシー運行ナビの中で使っている方：運行ナビの <span class="ui">🔗 リンク…</span> → <span class="ui">📨 CabLink（トーク）</span> は、すでに新しいアドレスになっています。開いてログインし直してください。パソコンの通知を使うときは、ブラウザの別のタブで新しいアドレスを開いて「通知をオンにする」を押します（運行ナビの中からは通知をオンにできません）。</li>
+    </ul>
+  </section>
+
+  <div class="tip">以前のアドレスも、しばらくは使えます（開くと、この案内と新しいアドレスへのボタンが出ます）。後日、以前のアドレスを開くと自動で新しいアドレスへ移るようになります。わからないことがあれば、運行管理者にお問い合わせください。</div>
+</div>
+<footer>CabLink</footer>
+<script src="assets/qr.js"></script>
+<script>
+  (function () {
+    document.getElementById('print').addEventListener('click', function () { window.print(); });
+    function draw(url) {
+      document.getElementById('newurl').textContent = url;
+      document.getElementById('apkurl').textContent = url + 'app/cablink.apk';
+      document.getElementById('opurl').textContent = url + 'operator.php';
+      var box = document.getElementById('qr');
+      box.textContent = '';
+      box.append(QR.toSvg(url, '30mm'));
+    }
+    // 新しいアドレスは、設定（会社名・営業所）の「CabLinkのアドレス」。無ければ、今開いているアドレス
+    var here = new URL('./', location.href).href;
+    draw(here);
+    fetch('api.php?action=public_info', { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+      .then(function (p) { if (p && p.canonical_url) draw(p.canonical_url); }).catch(function () {});
+  })();
+</script>
+</body>
+</html>
