@@ -60,7 +60,7 @@ const AUDIT_ACTIONS = [
     'work_type_save' => ['勤務形態の保存', 'settings'],
     'work_type_delete' => ['勤務形態の削除', 'settings'],
     'settings_save' => ['全体設定の変更', 'settings'],
-    'nippou_settings_save' => ['乗務記録の設定の変更', 'settings'],
+    'nippou_settings_save' => ['営収メモの設定の変更', 'settings'],
     'call_contacts_save' => ['電話の宛先の変更', 'settings'],
     'org_settings_save' => ['会社名・CabLinkのアドレス・オペレーターの見える範囲の変更', 'settings'],
     'office_save' => ['営業所の追加・名前の変更', 'settings'],
@@ -305,7 +305,7 @@ function audit_describe(string $action, array $in): array
             if (!array_key_exists('enabled', $in)) {
                 return [['label' => '配車の種類・支払い方法'], ''];
             }
-            return [['label' => !empty($in['enabled']) ? '乗務記録を使う' : '乗務記録を使わない'], ''];
+            return [['label' => !empty($in['enabled']) ? '営収メモを使う' : '営収メモを使わない'], ''];
         case 'work_type_delete':
             return [['label' => (string) (q('SELECT name FROM work_types WHERE id = ?', [$id])->fetchColumn() ?: "#{$id}")], ''];
         case 'quick_messages_save':

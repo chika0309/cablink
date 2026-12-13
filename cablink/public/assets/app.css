@@ -1371,3 +1371,18 @@ th .arrow { font-size: .7rem; opacity: .7; }
 .kind-group .kind-btn { flex: 1 1 100%; text-align: left; }
 .sum-outcome { margin: -4px 0 0; }
 .dp-trips td.dp-outcome { font-weight: 700; }
+
+/* メモ（テキスト・音声）。sales の app.css と同じ見た目 */
+.memo-actions { margin-top: 2px; }
+.memo-note { margin: 0; }
+.memo-row { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.memo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.memo-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.memo-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.memo-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.memo-ops .memo-del { color: var(--danger); }
+.memo-audio { width: 100%; }
+.memo-rec { text-align: center; }
+.memo-rec-state { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.memo-elapsed { font-variant-numeric: tabular-nums; }
+.duty-total-departures { text-align: right; margin: 0; }

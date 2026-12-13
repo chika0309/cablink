@@ -20,8 +20,8 @@ header('X-Content-Type-Options: nosniff');
 $action = is_string($_GET['action'] ?? null) ? $_GET['action'] : '';
 
 // サブドメインに置いたとき：親のサイトの運行ナビが、未読の要約（unread_summary）だけを読めるようにする（ログインの Cookie つき）
-if ($action === 'unread_summary' && ($parent = parent_site_origin()) !== null && ($_SERVER['HTTP_ORIGIN'] ?? '') === $parent) {
-    header('Access-Control-Allow-Origin: ' . $parent);
+if ($action === 'unread_summary' && in_array($origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? ''), embed_site_origins(), true)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
     header('Access-Control-Allow-Credentials: true');
     header('Vary: Origin');
 }

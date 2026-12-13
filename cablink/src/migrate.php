@@ -290,7 +290,7 @@ function migrations(): array
             q('UPDATE users SET office_id = ? WHERE office_id IS NULL', [$first]);
         },
         // Ver.0.27.0：通知の登録を、どのアドレス（ホスト名）で開いた CabLink から行ったか。
-        //   アドレスを変えたとき（example.com/cablink/ → cablink.example.com）、移り終わったあとに古いアドレスの登録だけを消せるようにする。
+        //   アドレスを変えたとき（taxi-memo.com/cablink/ → cablink.taxi-memo.com）、移り終わったあとに古いアドレスの登録だけを消せるようにする。
         //   これより前の登録は NULL（古いアドレス）
         18 => function (): void {
             add_column('push_subscriptions', 'site_host', 'VARCHAR(255) NULL');

@@ -296,7 +296,8 @@ function slipFor(p) {
     ];
   const features = staff
     ? ['乗務員とのメッセージのやり取り（トーク）', '全員・勤務形態別・選んだ乗務員へのまとめて送信と既読の確認', '乗務員の接続状況の確認', '写真や書類（PDFなど）の送受信']
-    : ['運行管理者とのメッセージのやり取り', '写真や書類（PDFなど）の送受信', '「定型文」でボタン1つの返信', '新着メッセージの通知'];
+    : ['運行管理者とのメッセージのやり取り', '写真や書類（PDFなど）の送受信', '「定型文」でボタン1つの返信', '新着メッセージの通知',
+      ...((state.session && state.session.nippou_enabled) ? ['営収メモ（出庫・営業の記録。メモはスマホの中だけ）'] : [])];
   return h('section', { class: 'slip' },
     h('header', { class: 'slip-head' },
       h('div', { class: 'slip-brand' }, 'CabLink', h('span', {}, company ? `${company}　乗務員メッセージアプリ` : '乗務員メッセージアプリ')),
@@ -992,7 +993,7 @@ function startApp() {
       // 「資料」＝掲示資料（iPhone SE の幅でもタブが1行に収まるよう、乗務員の画面では短くする）
       h('button', { type: 'button', 'data-tab': 'bulletins', onclick: () => showView('bulletins') }, '資料'),
       // 乗務記録（会社の設定でオンのときだけ）
-      state.session.nippou_enabled ? h('button', { type: 'button', 'data-tab': 'duty', onclick: () => showView('duty') }, '乗務記録') : null,
+      state.session.nippou_enabled ? h('button', { type: 'button', 'data-tab': 'duty', onclick: () => showView('duty') }, '営収メモ') : null,
       // 右端に「電話する」（運行管理者が宛先を設定したときだけ）
       contacts.length ? h('button', { type: 'button', class: 'call-btn', onclick: showCallContacts }, '📞 電話する') : null);
     mountHead(nav);
@@ -1206,7 +1207,7 @@ async function showMenu() {
       : null,
     state.session.user.role === 'crew' && state.session.nippou_enabled
       ? h('button', { class: 'btn ghost wide menu-two-line', type: 'button', onclick: () => { close(); showDutyStorage(); } },
-        '🗂 乗務記録の保存場所', h('small', {}, `今：${dutyIsLocal() ? 'このスマホ' : 'サーバー'}`))
+        '🗂 営収メモの保存場所', h('small', {}, `今：${dutyIsLocal() ? 'このスマホ' : 'サーバー'}`))
       : null,
     env.mobile ? installSection : null,
     h('h3', {}, '通知'), statusText, status === 'unsupported' || status === 'denied' ? null : pushBtn,
@@ -1311,7 +1312,7 @@ function crewHelpPages(s, days, notifyItems) {
         '各資料には4桁の番号（No.）が付いています。検索欄に番号を入れても探せます（「12」でも「0012」でも可）。ファイルが差し替えられた資料には「更新」と出ます。',
         '🔒の付いた資料はパスワード付きです。開くたびにパスワードを入力します。3回間違えたら、いったん閉じてもう一度開けば入力できます。パスワードが分からないときは、運行管理者にお問い合わせください。',
         'パスワード付きの資料は見るだけで、保存はできません。画像にはあなたの乗務員CD・氏名・日時が入り、3分で自動的に閉じます。撮影・スクリーンショット・持ち出しはしないでください。')] },
-    s.nippou_enabled ? { view: 'duty', label: '乗務記録', sections: dutyHelpSections(s) } : null,
+    s.nippou_enabled ? { view: 'duty', label: '営収メモ', sections: dutyHelpSections(s) } : null,
     { view: 'common', label: 'ログイン・通知', sections: [
       helpSection('ログイン',
         s.logout_hours === 0
@@ -1327,10 +1328,10 @@ function crewHelpPages(s, days, notifyItems) {
 function dutyHelpSections(s) {
   const local = s.nippou_storage === 'local';
   return [
-    helpSection('乗務記録とは',
+    helpSection('営収メモとは',
       '出庫から帰庫までの勤務（出庫・帰庫・休憩）と、営業（実車）・売上を記録します。上の「きょう」「月の集計」で画面を切り替えます。',
       '記録はあなただけが見られます。運行管理者・オペレーターは見られません。記録は1年たつと自動的に消えます。',
-      local ? '営業の記録と目標は、このスマホに保存しています（「メニュー」→「乗務記録の保存場所」で変えられます）。' : '記録はサーバーに保存しています。スマホを替えても残ります。「メニュー」→「乗務記録の保存場所」で、このスマホだけに保存するようにも変えられます（「？」で、よいところ・気をつけることが見られます）。'),
+      local ? '営業の記録と目標は、このスマホに保存しています（「メニュー」→「営収メモの保存場所」で変えられます）。' : '記録はサーバーに保存しています。スマホを替えても残ります。「メニュー」→「営収メモの保存場所」で、このスマホだけに保存するようにも変えられます（「？」で、よいところ・気をつけることが見られます）。'),
     helpSection('出庫・帰庫',
       '「🚕 出庫する」を押し、出庫時刻とオドメーター（任意）を入れて「出庫する」を押します。オドメーターを入れると、帰庫のときの値との差で走行距離とキロ営収を計算します。',
       '帰庫期限は「出庫時刻＋最大拘束時間（勤務形態ごとに会社が決めた時間）」です。この時刻までに帰庫してください。画面に残りの時間を表示し、帰庫期限の何分前かに通知します（「🔔 … 変更」で2つまで選べます）。',
@@ -1360,6 +1361,12 @@ function dutyHelpSections(s) {
     helpSection('営業の記録の一覧',
       '一覧の左上の番号は、営業した順の通し番号です。「⇅ 新しい順／古い順」で並び順を切り替えられます（このスマホに記憶）。',
       '営業を押すと、清算の入力を直したり、記録を削除したりできます。'),
+    helpSection('メモ（テキスト・音声）',
+      '出庫中は、勤務の画面に「✏️ テキストメモ」「🎤 音声メモ」の大きなボタンが出ます。どちらも1タップで始まり、押した時刻が自動で記録されます（あとから直すことはできません）。',
+      'テキストメモは押すとすぐ入力画面が開きます。音声メモは押すとすぐ録音が始まります（最長3分）。大きな「⏹ 停止して保存」で止めます。文字起こしはしません。音声は停車中に使ってください。',
+      'メモはスマホの中だけに保存され、運行管理者にも見えません。保存場所の設定（サーバー／このスマホ）にかかわらず、メモはサーバーへ送りません。',
+      'その勤務のメモは、勤務の画面と「これまでの勤務」の中のメモ一覧で見られます。音声は「▶ 再生」で聞け、「⬇ ファイルに保存」で音声ファイルとして取り出せます。',
+      '勤務の記録を削除すると、その勤務のメモと音声も一緒に消えます。バックアップにはメモの管理情報とテキスト本文だけが入り、音声そのものは入りません（戻した音声メモは「音声なし」になります）。'),
     helpSection('集計・CSV・印刷',
       '集計の売上・営業収入の数え方（ETCを入れるか、税込か税抜かなど）は会社が決めています。集計の下に、その数え方が書いてあります。',
       '「現収（納金額）」は料金の現収の合計です。支払い方法別は、現収を「現金」、未収を選んだ支払い方法に分けて数えます。',
@@ -1374,7 +1381,7 @@ function dutyHelpSections(s) {
       '「🗑 この日の記録を削除」でその日の記録を、「月の集計」の下の「🗑 〇月分の記録をすべて削除」で1か月分を消せます。同じ日に勤務が2件以上あるときは、「この勤務だけ」か「この日をすべて」かを選べます。消した記録は元に戻せません。'),
     local ? helpSection('このスマホに保存しているとき',
       'スマホの機種変更・故障、アプリやブラウザのデータの削除で記録が消えます。帰庫のあと、まとめを閉じるとバックアップの保存に進むので、保存しておいてください（スマホでは「📤 共有して保存」で、“ファイル”やドライブ・メールなどに置けます）。',
-      'いつでも「メニュー」→「乗務記録の保存場所」→「💾 バックアップを保存」で保存できます。新しいスマホでは「📂 バックアップから戻す」で戻せます。',
+      'いつでも「メニュー」→「営収メモの保存場所」→「💾 バックアップを保存」で保存できます。新しいスマホでは「📂 バックアップから戻す」で戻せます。',
       'ほかのスマホやパソコンからは、営業の記録は見られません。') : null,
   ];
 }
@@ -1437,16 +1444,16 @@ function staffHelpPages(s, days, notifyItems) {
     limitedUi() ? null : { view: 'settings', label: '設定', sections: [
       helpSection('設定',
         `項目の名前を押すと中身が開きます。会社名（ログイン画面・上部のバーなどに出る）、営業所の追加・名前の変更・並べ替え・削除、オペレーターの見える範囲（全体／ログインで選んだ営業所だけ）、乗務員用と運行管理者・オペレーター用の定型文、乗務員の「電話する」の宛先（ボタンの名前・色・電話番号。5件まで）、保存期間（現在${days}日）を変更できます。`,
-        '「勤務形態と自動ログアウト」：勤務形態ごとに、自動ログアウトの時間、最大拘束（乗務記録で「出庫時刻＋この時間」を帰庫期限にする。0.5時間刻み）、休憩の通知（出庫・前の休憩からこの時間たったら乗務員に休憩をすすめる通知を送る。空欄は送らない）を決めます。最大拘束の変更は次の出庫から反映されます。'),
-      helpSection('乗務記録の設定（乗務員の機能）',
-        '乗務記録は、乗務員が出庫・帰庫・休憩・営業（実車）・売上を記録する機能です。乗務員が入力した記録は本人だけが見られ、運行管理者・オペレーターは見られません（操作ログにも残りません）。記録は1年で自動的に消えます。',
-        '「乗務記録（乗務員）」：乗務員の画面に「乗務記録」を出すかどうか、配車の種類（1行に1つ）、未収の支払い方法（クレジット・福祉券など。現金は料金の現収として決まっているので入れない）、売上・営業収入の定義（運賃・指定料他に、ETC・その他を足すか。営業収入を税込・税抜のどちらで数えるか）を決めます。定義を変えると、乗務員の集計はすぐその定義で計算し直されます。',
+        '「勤務形態と自動ログアウト」：勤務形態ごとに、自動ログアウトの時間、最大拘束（営収メモで「出庫時刻＋この時間」を帰庫期限にする。0.5時間刻み）、休憩の通知（出庫・前の休憩からこの時間たったら乗務員に休憩をすすめる通知を送る。空欄は送らない）を決めます。最大拘束の変更は次の出庫から反映されます。'),
+      helpSection('営収メモの設定（乗務員の機能）',
+        '営収メモは、乗務員が出庫・帰庫・休憩・営業（実車）・売上を記録する機能です。乗務員が入力した記録は本人だけが見られ、運行管理者・オペレーターは見られません（操作ログにも残りません）。記録は1年で自動的に消えます。',
+        '「営収メモ（乗務員）」：乗務員の画面に「営収メモ」を出すかどうか、配車の種類（1行に1つ）、未収の支払い方法（クレジット・福祉券など。現金は料金の現収として決まっているので入れない）、売上・営業収入の定義（運賃・指定料他に、ETC・その他を足すか。営業収入を税込・税抜のどちらで数えるか）を決めます。定義を変えると、乗務員の集計はすぐその定義で計算し直されます。',
         '「指定料金の設定」：迎車料金・時間指定料金・車種指定料金の額。乗務員が清算で「迎車料あり」などを押すと、この額が「指定料他」に入ります。「時間指定と車種指定が両方のときは、一方の料金だけ足す」を選ぶと、両方押しても高いほう1つだけになります。',
         '「締め日」：乗務員の「月の集計」と「目標」を区切る日を、月ごとに決めます（例：11月の締め日が20日なら、11月分は10月21日〜11月20日）。31にすると月末で締めます。「初めの締め日に戻す」で20日（1月は19日・2月は18日）に戻せます。')] },
     limitedUi() ? null : { view: 'logs', label: '操作ログ', sections: [
       helpSection('操作ログ',
         '誰が・いつ・何をしたか（ログイン・ログイン失敗・ログアウト、メッセージの送信・取り消し・削除、資料の閲覧・登録・削除・パスワード違い、アカウントや設定の変更、定期送信の自動送信など）を記録しています。',
-        '期間・分類・利用者・対象や内容の文字で絞り込み、「CSVで保存」でExcelなどで開ける形で保存できます。記録は180日間残ります。パスワードやメッセージの全文は記録しません（本文は先頭だけ）。乗務員の乗務記録の操作（出庫・営業など）は記録しません。')] },
+        '期間・分類・利用者・対象や内容の文字で絞り込み、「CSVで保存」でExcelなどで開ける形で保存できます。記録は180日間残ります。パスワードやメッセージの全文は記録しません（本文は先頭だけ）。乗務員の営収メモの操作（出庫・営業など）は記録しません。')] },
     { view: 'common', label: '通知', sections: [helpSection('通知', ...notifyItems)] },
   ].filter(Boolean);
 }
@@ -1460,7 +1467,7 @@ const CREW_GUIDE_ALL = [
   ['📨', '届いたメッセージ', ['新しいメッセージが届くと、上の「メッセージ」に数字が付きます。', '送ったメッセージの下に「✓ 既読」と出たら、運行管理者・オペレーターが読んだ合図です。', 'メッセージは決まった日数がたつと自動で消えます。文章は「📝 文章を保存」、添付ファイルは「📎 〇〇を保存」で残せます。']],
   ['📄', '資料を見る', ['上の「資料」で、点呼場などで掲示した資料を見返せます。', 'タイトルを押すと開きます。画面を下へスクロールすると、古い資料も見られます。', '🔒の付いた資料はパスワード付きです。見るだけで、保存はできません。']],
   // 乗務記録（会社の設定でオンのときだけ出す）
-  ['🚕', '乗務記録をつける', ['上の「乗務記録」で、出庫・休憩・帰庫と、営業（実車）・売上を記録できます。記録はあなただけが見られます。', '「出庫する」→ お客様を乗せたら「営業開始」、降ろしたら「営業終了」で清算（料金・支払い方法）を入れます。', '帰庫期限の前や休憩の時間には通知でお知らせします。「月の集計」で1か月分の合計と目標も見られます。'], 'duty'],
+  ['🚕', '営収メモをつける', ['上の「営収メモ」で、出庫・休憩・帰庫と、営業（実車）・売上を記録できます。記録はあなただけが見られます。', '「出庫する」→ お客様を乗せたら「営業開始」、降ろしたら「営業終了」で清算（料金・支払い方法）を入れます。', '出庫中は「✏️ テキストメモ」「🎤 音声メモ」も1タップで使えます。メモはスマホの中だけに保存され、運行管理者にも見えません。', '帰庫期限の前や休憩の時間には通知でお知らせします。「月の集計」で1か月分の合計と目標も見られます。'], 'duty'],
   ['🔔', '通知をオンにする', ['「メニュー」→「通知をオンにする」を押し、「許可」を選ぶと、メッセージが届いたときに知らせます。', env.ios ? 'iPhoneは、先にホーム画面に追加して、ホーム画面のCabLinkから開いてください（手順は「メニュー」にあります）。' : 'ホーム画面に追加しておくと、アイコンからすぐ開けます（手順は「メニュー」にあります）。']],
   ['❓', '困ったときは', ['右上の「ヘルプ」に、くわしい使い方があります。', 'このガイドは「メニュー」→「使い方ガイド」で、いつでもまた見られます。', '分からないことは、運行管理者に聞いてください。']],
 ];
@@ -1971,7 +1978,7 @@ const DUTY_ALARM_CHOICES = [0, 15, 30, 60, 90, 120, 180];
 // replaceChildren は null を「null」という文字にしてしまうので、出さない部品（null・false）は除いて入れる
 function setKids(el, ...kids) { el.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); }
 let dutyTimer = null;
-let dutyVisHandler = null;   // 乗務記録の画面：アプリを開き直したときに読み直す
+let dutyVisHandler = null;   // 営収メモの画面：アプリを開き直したときに読み直す
 // 営業の記録の並び順（desc：新しい順〈初め〉／asc：古い順）。この端末で覚えておく
 let tripOrder = 'desc';
 try { if (localStorage.getItem('cablink_trip_order') === 'asc') tripOrder = 'asc'; } catch { /* 使えなくてもよい */ }
@@ -2051,7 +2058,7 @@ function downloadDutyCsv(d) {
   // 「=」「+」「-」「@」で始まる値は、Excel が式として扱わないよう先頭に ' を付ける
   const q = (v) => { let t = v == null ? '' : String(v); if (/^[=+\-@]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
   const rows = [
-    ['乗務記録', d.crew_name], ['勤務日', x.work_date], ['天気', x.weather || ''], ['出庫', x.started_at], ['帰庫', x.ended_at || ''],
+    ['営収メモ', d.crew_name], ['勤務日', x.work_date], ['天気', x.weather || ''], ['出庫', x.started_at], ['帰庫', x.ended_at || ''],
     ['出庫時オドメーター(km)', x.odo_start ?? ''], ['帰庫時オドメーター(km)', x.odo_end ?? ''], [],
     ['番号', '営業開始', '営業終了', '記録の種類', '誤操作の内容', '乗車地', '降車地', '配車の種類', '迎車料', '時間指定', '車種指定', '料金(現収)', '料金(未収)', '未収の支払い方法', '料金合計', '運賃', '指定料他', 'ETC', 'その他', 'チップ', '天気', 'メモ・コメント'],
     ...d.trips.filter((t) => !t.open).map((t, i) => [i + 1, t.started_at, t.ended_at, t.outcome ? TRIP_OUTCOMES[t.outcome] : '通常の営業', (t.misop_items || []).join('・'), t.start_address, t.end_address, t.dispatch_type,
@@ -2066,7 +2073,7 @@ function downloadDutyCsv(d) {
     ['売上の定義', s.defs.sales], ['営業収入の定義', s.defs.revenue],
   ];
   const csv = '﻿' + rows.map((r) => r.map(q).join(',')).join('\r\n') + '\r\n';
-  const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `乗務記録_${fileDate(x.work_date)}.csv` });
+  const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `営収メモ_${fileDate(x.work_date)}.csv` });
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -2079,7 +2086,7 @@ function downloadMonthCsv(m) {
   const t = m.totals;
   const g = m.goal;
   const rows = [
-    ['乗務記録（月の集計）', `${m.ym}分`], ['期間', `${m.period_from}〜${m.period_to}`], [],
+    ['営収メモ（月の集計）', `${m.ym}分`], ['期間', `${m.period_from}〜${m.period_to}`], [],
     ['勤務日', '天気', '出庫', '帰庫', '拘束時間(分)', '休憩(分)', '実働時間(分)', '営業回数', 'うちお客様都合キャンセル', 'うち乗務員都合キャンセル', 'うちメーター誤操作', '売上', '営業収入', '現収（納金額）', 'チップ', '走行距離(km)', '清算がまだの営業'],
     ...m.duties.map((x) => [x.work_date, x.weather || '', x.started_at, x.ended_at || '勤務中', x.restraint_minutes, x.break_minutes, x.working_minutes, x.trips, x.cancel_customer || '', x.cancel_crew || '', x.misop || '', x.sales, x.revenue, x.cash, x.tip || '', x.distance ?? '', x.unsettled || '']),
     [],
@@ -2090,7 +2097,7 @@ function downloadMonthCsv(m) {
     ['売上の定義', m.defs.sales], ['営業収入の定義', m.defs.revenue],
   ];
   const csv = '﻿' + rows.map((r) => r.map(q).join(',')).join('\r\n') + '\r\n';
-  const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `乗務記録_${m.ym.replace('-', '')}.csv` });
+  const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `営収メモ_${m.ym.replace('-', '')}.csv` });
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -2105,7 +2112,7 @@ function printDuty(d) {
   const short = (a) => (a || '').replace(/^(東京都|北海道|(?:京都|大阪)府|.{2,3}県)/, '').replace(/^.+?市(?=.+?区)/, '');
   const kv = (k, v) => h('div', {}, h('span', {}, k), h('b', {}, v));
   const page = h('section', { class: 'duty-print' + (trips.length > 28 ? ' dense' : '') },
-    h('header', {}, h('h1', {}, '乗務記録'), h('div', {}, `${d.crew_name}　${dutyMD(x.started_at)}`)),
+    h('header', {}, h('h1', {}, '営収メモ'), h('div', {}, `${d.crew_name}　${dutyMD(x.started_at)}`)),
     h('div', { class: 'dp-info' },
       kv('出庫', `${dutyMD(x.started_at)} ${dutyHM(x.started_at)}`), kv('帰庫', x.ended_at ? `${dutyMD(x.ended_at)} ${dutyHM(x.ended_at)}` : '—'),
       kv('オドメーター', x.odo_start != null ? `${x.odo_start.toLocaleString()} → ${x.odo_end != null ? x.odo_end.toLocaleString() : '—'} km` : '—'),
@@ -2132,7 +2139,7 @@ function printDuty(d) {
     // チップは表の列を増やさず、欄外にその日の合計を出す
     h('p', { class: 'dp-tip' }, `チップ合計：${yen(s.tip_total)}（売上・営業収入には含みません）`),
     h('footer', {}, `売上＝${s.defs.sales}　営業収入＝${s.defs.revenue}　指定：迎＝迎車料あり・時＝時間指定・車＝車種指定`));
-  printNodes([page], { name: `乗務記録_${fileDate(x.work_date)}` });
+  printNodes([page], { name: `営収メモ_${fileDate(x.work_date)}` });
 }
 
 // ---- 乗務記録：営業・目標を「スマホに保存」する設定（乗務員ごと） ----
@@ -2146,11 +2153,15 @@ const dutyLocal = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = new Promise((resolve, reject) => {
     if (!window.indexedDB) { reject(new Error('この端末では、スマホへの保存が使えません')); return; }
-    const r = indexedDB.open('cablink-duty', 1);
+    const r = indexedDB.open('cablink-duty', 2);
     r.onupgradeneeded = () => {
       const db = r.result;
+      // v1 から上げたときは、すでにあるストア（trips・goals）は作り直さない（営業・目標の記録を壊さない）
       if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips', { keyPath: 'id', autoIncrement: true }).createIndex('user', 'user_id');
       if (!db.objectStoreNames.contains('goals')) db.createObjectStore('goals', { keyPath: 'key' }).createIndex('user', 'user_id');
+      // v2：メモ（memos＝管理情報、memo_audio＝音声の本体。uid で結び付ける）。メモは保存設定にかかわらず、この端末の中だけに置く
+      if (!db.objectStoreNames.contains('memos')) db.createObjectStore('memos', { keyPath: 'id', autoIncrement: true }).createIndex('user', 'user_id');
+      if (!db.objectStoreNames.contains('memo_audio')) db.createObjectStore('memo_audio', { keyPath: 'uid' });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => { dbp = null; reject(new Error('スマホの保存場所を開けませんでした')); };
@@ -2187,6 +2198,20 @@ const dutyLocal = (() => {
     open: !t.ended_at,
   }; };
   const byStart = (a, b) => (a.started_at < b.started_at ? -1 : a.started_at > b.started_at ? 1 : a.id - b.id);
+  // ---- メモの読み出し形（sales の memoRow と同じ。音声の本体は持たず、あるかどうかだけを付ける） ----
+  const memoNorm = (m, audioUids) => {
+    const type = m.type === 'voice' ? 'voice' : 'text';
+    return {
+      ...m, type,
+      body: m.body || '', duration_sec: type === 'voice' && m.duration_sec != null ? Number(m.duration_sec) : null,
+      mime: type === 'voice' ? (m.mime || '') : '', size: type === 'voice' && m.size != null ? Number(m.size) : null,
+      trip_id: m.trip_id ?? null,
+      // 音声メモなのに本体がない（バックアップから戻した）ときは true。再生・ファイル保存はできない
+      audio_missing: type === 'voice' ? !(audioUids && audioUids.has(m.uid)) : false,
+    };
+  };
+  const memoRowsOf = async (uid) => { const db = await open(); return req(db.transaction('memos').objectStore('memos').index('user').getAll(uid)); };
+  const audioUidSetOf = async (uid) => { const db = await open(); const all = await req(db.transaction('memo_audio').objectStore('memo_audio').getAll()); return new Set(all.filter((a) => a.user_id === uid).map((a) => a.uid)); };
   const clean = (uid, t) => {
     const x = { ...t, user_id: uid };
     delete x.id; delete x.total; delete x.open;
@@ -2203,7 +2228,7 @@ const dutyLocal = (() => {
       s.index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => { const c = e.target.result; if (!c) return; if (c.value.duty_id === dutyId) c.update({ ...c.value, duty_id: null }); c.continue(); };
     }),
     // 乗務記録の削除（日ごと・月分ごと）：消した勤務の営業と、範囲の中の勤務に入っていない営業（実車中は残す）と、月分の目標
-    purgeRange: (uid, dutyIds, from, to, ym) => write(['trips', 'goals'], (tx, done) => {
+    purgeRange: (uid, dutyIds, from, to, ym) => write(['trips', 'goals', 'memos', 'memo_audio'], (tx, done) => {
       const ids = new Set(dutyIds);
       const end = `${to} 23:59:59`;
       let n = 0;
@@ -2217,6 +2242,13 @@ const dutyLocal = (() => {
         c.continue();
       };
       if (ym) tx.objectStore('goals').delete(`${uid}:${ym}`);
+      // 消した勤務のメモと音声も一緒に消す
+      tx.objectStore('memos').index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => {
+        const c = e.target.result;
+        if (!c) return;
+        if (c.value.duty_id != null && ids.has(c.value.duty_id)) { if (c.value.uid) tx.objectStore('memo_audio').delete(c.value.uid); c.delete(); }
+        c.continue();
+      };
     }),
     // 勤務の営業に天気を入れる（onlyEmpty：まだ天気がない営業だけ）
     setWeather: (uid, dutyId, weather, onlyEmpty) => write(['trips'], (tx) => {
@@ -2234,7 +2266,7 @@ const dutyLocal = (() => {
       else s.put({ key: `${uid}:${ym}`, user_id: uid, ym, revenue_goal: revenueGoal, planned_shifts: planned });
     }),
     // この乗務員のスマホの営業・目標を、渡したものでまるごと置き換える（切り替え・バックアップから戻す）
-    replaceAll: (uid, trips, goals) => write(['trips', 'goals'], (tx, done) => {
+    replaceAll: (uid, trips, goals, memosOpt) => write(['trips', 'goals', 'memos', 'memo_audio'], (tx, done) => {
       const ts = tx.objectStore('trips');
       const gs = tx.objectStore('goals');
       let n = 0;
@@ -2249,11 +2281,67 @@ const dutyLocal = (() => {
         if (c) { c.delete(); c.continue(); return; }
         (goals || []).forEach((g) => { if (g && g.ym && (g.revenue_goal != null || g.planned_shifts != null)) gs.put({ key: `${uid}:${g.ym}`, user_id: uid, ym: g.ym, revenue_goal: g.revenue_goal ?? null, planned_shifts: g.planned_shifts ?? null }); });
       };
+      // メモは、バックアップから戻すときだけ置き換える（memosOpt が配列のとき）。保存場所の切り替えではメモに触らない
+      // （メモは保存設定にかかわらず端末の中だけにあり、勤務はサーバーにあるため、切り替えで消す理由がない）
+      if (Array.isArray(memosOpt)) {
+        const ms = tx.objectStore('memos');
+        const as = tx.objectStore('memo_audio');
+        ms.index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => {
+          const c = e.target.result;
+          if (c) { if (c.value.uid) as.delete(c.value.uid); c.delete(); c.continue(); return; }
+          memosOpt.forEach((m) => { if (m && m.duty_id != null && m.started_at) { const x = { ...m, user_id: uid }; delete x.id; delete x.audio_missing; ms.add(x); } });
+        };
+      }
     }),
     // 1年より前の営業・目標を消す（サーバーと同じ保存期間）
-    purge: (uid, before) => write(['trips', 'goals'], (tx) => {
+    purge: (uid, before) => write(['trips', 'goals', 'memos', 'memo_audio'], (tx) => {
       tx.objectStore('trips').index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => { const c = e.target.result; if (!c) return; if (c.value.started_at < before) c.delete(); c.continue(); };
       tx.objectStore('goals').index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => { const c = e.target.result; if (!c) return; if (c.value.ym < before.slice(0, 7)) c.delete(); c.continue(); };
+      tx.objectStore('memos').index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => { const c = e.target.result; if (!c) return; if (c.value.started_at < before) { if (c.value.uid) tx.objectStore('memo_audio').delete(c.value.uid); c.delete(); } c.continue(); };
+    }),
+    // ---- メモ（テキスト・音声）。保存先は保存設定にかかわらず、この端末の IndexedDB だけ（サーバーへは送らない） ----
+    async memos(uid, dutyId) {
+      const [rows, uids] = await Promise.all([memoRowsOf(uid), audioUidSetOf(uid)]);
+      return rows.filter((m) => dutyId == null || m.duty_id === dutyId).map((m) => memoNorm(m, uids)).sort(byStart);
+    },
+    async memosAll(uid) { return this.memos(uid, null); },
+    async memo(uid, id) {
+      const db = await open();
+      const m = await req(db.transaction('memos').objectStore('memos').get(Number(id)));
+      if (!m || m.user_id !== uid) throw new Error('メモが見つかりません');
+      return m;
+    },
+    async memoWithAudio(uid, id) {
+      const m = await this.memo(uid, id);
+      const db = await open();
+      const a = m.uid ? await req(db.transaction('memo_audio').objectStore('memo_audio').get(m.uid)) : null;
+      return { memo: memoNorm(m, a ? new Set([m.uid]) : new Set()), blob: a ? a.blob : null, mime: a ? (a.mime || m.mime || '') : (m.mime || '') };
+    },
+    putMemo: (uid, row, blob) => write(['memos', 'memo_audio'], (tx, done) => {
+      const x = { ...row, user_id: uid };
+      tx.objectStore('memos').put(x).onsuccess = (e) => done(e.target.result);
+      if (blob) tx.objectStore('memo_audio').put({ uid: row.uid, user_id: uid, blob, mime: row.mime || blob.type || '' });
+    }),
+    updateMemoBody: async (uid, id, body) => {
+      const db = await open();
+      const m = await req(db.transaction('memos').objectStore('memos').get(Number(id)));
+      if (!m || m.user_id !== uid) throw new Error('メモが見つかりません');
+      return write(['memos'], (tx) => { tx.objectStore('memos').put({ ...m, body, updated_at: memoNowStr() }); });
+    },
+    deleteMemo: (uid, id) => write(['memos', 'memo_audio'], (tx) => {
+      const s = tx.objectStore('memos');
+      s.get(Number(id)).onsuccess = (e) => { const m = e.target.result; if (m && m.user_id === uid) { if (m.uid) tx.objectStore('memo_audio').delete(m.uid); s.delete(Number(id)); } };
+    }),
+    // 勤務の削除に合わせて、その勤務のメモと音声を消す（勤務単位で完結させる）
+    deleteMemosForDuties: (uid, dutyIds) => write(['memos', 'memo_audio'], (tx) => {
+      const ids = new Set((dutyIds || []).map(Number));
+      if (!ids.size) return;
+      tx.objectStore('memos').index('user').openCursor(IDBKeyRange.only(uid)).onsuccess = (e) => {
+        const c = e.target.result;
+        if (!c) return;
+        if (c.value.duty_id != null && ids.has(Number(c.value.duty_id))) { if (c.value.uid) tx.objectStore('memo_audio').delete(c.value.uid); c.delete(); }
+        c.continue();
+      };
     }),
   };
 })();
@@ -2378,15 +2466,100 @@ function dutyLocalDatetime(v, label) {
   return s + ':00';
 }
 
+// ---- メモ（テキスト・音声）の操作。メモは保存設定（サーバー／local）にかかわらず端末内 IndexedDB のみで扱い、サーバーへは送らない ----
+// メモは勤務（サーバー側の数値ID）に紐づける。営業への紐づけは任意項目（trip_id＋trip_storage）で、
+// サーバー保存時は数値 trip id・local 保存時はローカル id と系統が違うため、表示・削除は勤務単位で完結させる。
+const MEMO_TEXT_MAX = 2000;
+const MEMO_VOICE_MAX_SEC = 180;
+const memoNowStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2d(d.getMonth() + 1)}-${pad2d(d.getDate())} ${pad2d(d.getHours())}:${pad2d(d.getMinutes())}:${pad2d(d.getSeconds())}`; };
+const memoNewUid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+function memoParseDatetime(v) {
+  const s = String(v || '').trim().replace('T', ' ').slice(0, 19);
+  const full = s.length === 16 ? `${s}:00` : s;
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(full)) throw new Error('メモの日時が正しくありません');
+  const d = dutyDate(full);
+  if (Number.isNaN(d.getTime())) throw new Error('メモの日時が正しくありません');
+  return full;
+}
+async function dutyMemoApi(action, opts = {}) {
+  const uid = state.session.user.id;
+  const body = opts.body || {};
+  const params = opts.params || {};
+  const withStatus = async (extra = {}) => ({ ...extra, ...(await dutyApi('duty_status')) });
+  switch (action) {
+    case 'memo_add': {
+      const st = await api('duty_status');
+      if (!st.open) throw new Error('出庫していません');
+      const type = body.type === 'voice' ? 'voice' : 'text';
+      const started = memoParseDatetime(body.started_at || memoNowStr());
+      // 営業への紐づけ（任意）：実車中なら今の営業。local 保存時は端末内の営業 id、サーバー保存時はサーバーの trip id
+      let tripId = null; let tripStorage = null;
+      if (dutyIsLocal()) {
+        const openLocal = (await dutyLocal.trips(uid)).filter((x) => x.open).pop();
+        if (openLocal) { tripId = openLocal.id; tripStorage = 'local'; }
+      } else if (st.trip) { tripId = st.trip.id; tripStorage = 'server'; }
+      const now = memoNowStr();
+      const base = { uid: memoNewUid(), duty_id: st.open.id, trip_id: tripId, trip_storage: tripStorage, type, started_at: started, created_at: now, updated_at: now };
+      if (type === 'text') {
+        const text = String(body.body ?? '').trim();
+        if (!text) throw new Error('メモを入れてください');
+        if (text.length > MEMO_TEXT_MAX) throw new Error(`メモは${MEMO_TEXT_MAX}文字以内にしてください`);
+        const id = await dutyLocal.putMemo(uid, { ...base, body: text, duration_sec: null, mime: '', size: null }, null);
+        const saved = (await dutyLocal.memos(uid, st.open.id)).find((m) => m.id === id) || null;
+        return withStatus({ memo: saved });
+      }
+      const blob = body.blob;
+      if (!blob || typeof blob.size !== 'number') throw new Error('音声を録音できませんでした');
+      const mime = String(body.mime || blob.type || '').slice(0, 80);
+      const dur = Number(body.duration_sec);
+      const row = { ...base, body: '', mime, duration_sec: Number.isFinite(dur) ? Math.min(MEMO_VOICE_MAX_SEC, Math.max(0, Math.round(dur))) : null, size: blob.size };
+      const id = await dutyLocal.putMemo(uid, row, blob);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      const saved = (await dutyLocal.memos(uid, st.open.id)).find((m) => m.id === id) || null;
+      return withStatus({ memo: saved });
+    }
+    case 'memo_list': {
+      const dutyId = params.duty_id != null ? Number(params.duty_id) : (body.duty_id != null ? Number(body.duty_id) : null);
+      return { memos: await dutyLocal.memos(uid, dutyId) };
+    }
+    case 'memo_update': {
+      const m = await dutyLocal.memo(uid, body.id);
+      if (m.type === 'voice') throw new Error('音声メモは直せません');
+      const text = String(body.body ?? '').trim();
+      if (!text) throw new Error('メモを入れてください');
+      if (text.length > MEMO_TEXT_MAX) throw new Error(`メモは${MEMO_TEXT_MAX}文字以内にしてください`);
+      await dutyLocal.updateMemoBody(uid, body.id, text);
+      return withStatus({});
+    }
+    case 'memo_delete': await dutyLocal.deleteMemo(uid, body.id); return withStatus({});
+    case 'memo_audio': return dutyLocal.memoWithAudio(uid, params.id != null ? params.id : body.id);
+    default: throw new Error('この操作は使えません');
+  }
+}
+
 let dutyLocalPurged = 0;
 // 乗務記録の画面からの操作。スマホに保存する設定なら、営業・目標をこの端末で扱う（勤務はサーバー）
 async function dutyApi(action, opts = {}) {
+  // メモは保存設定にかかわらず端末内だけで扱う（サーバーへは送らない）
+  if (action.startsWith('memo_')) return dutyMemoApi(action, opts);
   if (!dutyIsLocal()) {
-    try { return await api(action, opts); } catch (e) {
+    let r;
+    try { r = await api(action, opts); } catch (e) {
       // 別の端末で「スマホに保存」に切り替えていたとき
       if (e.status === 409 && state.session) state.session.nippou_storage = 'local';
       throw e;
     }
+    // サーバー保存でも、メモは端末内にあるので、勤務に合わせて付け足す／勤務の削除に合わせて消す
+    const uid0 = state.session.user.id;
+    const body0 = opts.body || {};
+    if (r && r.open) {
+      r.memos = await dutyLocal.memos(uid0, r.open.id).catch(() => []);
+    }
+    if (action === 'duty_detail' && r && r.duty) r.memos = await dutyLocal.memos(uid0, r.duty.id).catch(() => []);
+    if (action === 'duty_purge' && r && r.purged && Array.isArray(r.purged.duty_ids)) await dutyLocal.deleteMemosForDuties(uid0, r.purged.duty_ids).catch(() => {});
+    if (action === 'duty_start' && r && r.purged && Array.isArray(r.purged.duty_ids)) await dutyLocal.deleteMemosForDuties(uid0, r.purged.duty_ids).catch(() => {});
+    if (action === 'duty_delete') await dutyLocal.deleteMemosForDuties(uid0, [Number(body0.id)]).catch(() => {});
+    return r;
   }
   const uid = state.session.user.id;
   const body = opts.body || {};
@@ -2407,6 +2580,7 @@ async function dutyApi(action, opts = {}) {
     s.trip = open.length ? open[open.length - 1] : null;
     s.trips = s.open ? all.filter((t) => t.duty_id === s.open.id) : all.filter((t) => t.duty_id == null && t.started_at.slice(0, 10) === s.now.slice(0, 10));
     s.open_summary = s.open ? dutySummaryLocal(s.open, s.trips, s.calc_defs) : null;
+    s.memos = s.open ? await dutyLocal.memos(uid, s.open.id).catch(() => []) : [];
     return s;
   };
   const month = async (ym) => {
@@ -2443,7 +2617,7 @@ async function dutyApi(action, opts = {}) {
       if (r.purged) r.purged.trips += await dutyLocal.purgeRange(uid, r.purged.duty_ids, r.purged.from, r.purged.to, null);
       return fill(r);
     }
-    case 'duty_delete': await dutyLocal.detach(uid, Number(body.id)); return fill(await api(action, { body }));
+    case 'duty_delete': await dutyLocal.detach(uid, Number(body.id)); await dutyLocal.deleteMemosForDuties(uid, [Number(body.id)]); return fill(await api(action, { body }));
     case 'duty_end': {
       const r = await api('duty_end', { body });
       // 実車中のままの営業があれば、帰庫の時刻で営業終了にする（サーバーの duty_end と同じ）
@@ -2458,6 +2632,7 @@ async function dutyApi(action, opts = {}) {
       const r = await api('duty_detail', { params: opts.params });
       r.trips = (await dutyLocal.trips(uid)).filter((t) => t.duty_id === r.duty.id);
       r.summary = dutySummaryLocal(r.duty, r.trips, r.calc_defs);
+      r.memos = await dutyLocal.memos(uid, r.duty.id).catch(() => []);
       return r;
     }
     case 'duty_month': return month(opts.params && opts.params.ym);
@@ -2628,8 +2803,9 @@ function showDutyStorage() {
     h('div', { class: 'row-gap' },
       h('button', { class: 'btn ghost', type: 'button', onclick: () => run(() => dutyBackupSave(uid)) }, '💾 バックアップを保存'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => dutyBackupRestore(uid) }, '📂 バックアップから戻す'))) : null;
-  openDialog('乗務記録の保存場所', h('div', { class: 'stack' },
+  openDialog('営収メモの保存場所', h('div', { class: 'stack' },
     h('p', { class: 'hint' }, '営業の記録（乗車地・降車地・金額・メモ）と月の目標を、どこに保存するか選べます。「？」を押すと、よいところ・気をつけることが出ます。'),
+    h('p', { class: 'hint' }, '出庫中の「メモ（テキスト・音声）」は、この設定にかかわらず、いつもスマホの中だけに保存されます（サーバーへは送りません）。'),
     option('server', 'スマホを替えても記録が残ります（運行管理者・オペレーターは見られません）'),
     option('local', '会社のサーバーに営業の記録を置きません（スマホのデータが消えると記録も消えます）'),
     backup), (close) => [
@@ -2678,11 +2854,17 @@ async function dutySwitchStorage(to, uid) {
 async function dutyBackupFile(uid) {
   const trips = await dutyLocal.trips(uid);
   const goals = await dutyLocal.goals(uid);
-  const data = { app: 'CabLink', kind: 'duty-local-backup', version: 1, user_code: state.session.user.code, exported_at: new Date().toISOString(), trips, goals };
+  // メモは管理情報とテキスト本文だけを含める（音声の本体は含めない。戻した音声メモは「音声なし」になる）
+  const memos = (await dutyLocal.memosAll(uid).catch(() => [])).map((m) => {
+    const x = { ...m };
+    delete x.audio_missing;
+    return x;
+  });
+  const data = { app: 'CabLink', kind: 'duty-local-backup', version: 1, user_code: state.session.user.code, exported_at: new Date().toISOString(), trips, goals, memos };
   const d = new Date();
-  const name = `乗務記録バックアップ_${d.getFullYear()}${pad2d(d.getMonth() + 1)}${pad2d(d.getDate())}.json`;
+  const name = `営収メモバックアップ_${d.getFullYear()}${pad2d(d.getMonth() + 1)}${pad2d(d.getDate())}.json`;
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  return { name, blob, trips: trips.length, goals: goals.length };
+  return { name, blob, trips: trips.length, goals: goals.length, memos: memos.length };
 }
 function dutyBackupDownload(uid, f) {
   const a = h('a', { href: URL.createObjectURL(f.blob), download: f.name });
@@ -2697,7 +2879,7 @@ function dutyBackupMark(uid) {
 async function dutyBackupSave(uid) {
   const f = await dutyBackupFile(uid);
   dutyBackupDownload(uid, f);
-  toast(`バックアップを保存しました（営業 ${f.trips}件）`);
+  toast(`バックアップを保存しました（営業 ${f.trips}件・メモ ${f.memos}件）`);
 }
 // 帰庫のあと（スマホに保存しているときだけ）、バックアップの保存をすすめる。
 // iPhone は、ボタンを押したその場で共有（navigator.share）を呼ばないと開かないので、先にファイルを作ってから押してもらう
@@ -2707,11 +2889,12 @@ async function dutyBackupPrompt(uid, lead) {
   const file = typeof File === 'function' ? new File([f.blob], f.name, { type: 'application/json' }) : null;
   const mobile = env.ios || env.android;
   const canShare = !!(mobile && file && navigator.canShare && navigator.canShare({ files: [file] }));
-  const done = (how) => toast(`バックアップを${how}（営業 ${f.trips}件）`);
+  const done = (how) => toast(`バックアップを${how}（営業 ${f.trips}件・メモ ${f.memos}件）`);
   const download = (close) => { dutyBackupDownload(uid, f); done('保存しました'); close(); };
   openDialog('💾 バックアップを保存', h('div', { class: 'stack' },
     lead ? h('p', { class: 'same-day-prev' }, lead) : null,
-    h('p', {}, `営業 ${f.trips}件・目標 ${f.goals}件をファイルにします。`),
+    h('p', {}, `営業 ${f.trips}件・目標 ${f.goals}件・メモ ${f.memos}件をファイルにします。`),
+    f.memos ? h('p', { class: 'hint' }, '音声メモの音声そのものはファイルに入りません（メモの時刻と長さだけが入ります）。音声を残したいときは、メモの「⬇ ファイルに保存」で別に保存してください。') : null,
     h('p', { class: 'hint' }, canShare
       ? '「共有して保存」を押し、「“ファイル”に保存」（iPhone）や「ドライブ」「メール」などを選んでください。スマホの外（クラウド・パソコンなど）にも置いておくと、スマホをなくしたときも安心です。'
       : '「ファイルに保存」を押すと、ダウンロードのフォルダに保存します。スマホの外（クラウド・パソコンなど）にも置いておくと安心です。'),
@@ -2735,10 +2918,10 @@ function dutyBackupRestore(uid) {
     if (!file) return;
     let data = null;
     try { data = JSON.parse(await file.text()); } catch { /* 下で知らせる */ }
-    if (!data || data.kind !== 'duty-local-backup' || !Array.isArray(data.trips)) { toast('乗務記録のバックアップのファイルではありません', true); return; }
+    if (!data || data.kind !== 'duty-local-backup' || !Array.isArray(data.trips)) { toast('営収メモのバックアップのファイルではありません', true); return; }
     if (data.user_code && data.user_code !== state.session.user.code) { toast('ほかの乗務員のバックアップです', true); return; }
-    if (!(await confirmDialog('バックアップから戻す', `バックアップ（${String(data.exported_at || '').slice(0, 10)}・営業 ${data.trips.length}件）で、このスマホの今の記録を置き換えます。よろしいですか？`, '置き換える'))) return;
-    const n = await run(() => dutyLocal.replaceAll(uid, data.trips, data.goals || []));
+    if (!(await confirmDialog('バックアップから戻す', `バックアップ（${String(data.exported_at || '').slice(0, 10)}・営業 ${data.trips.length}件${Array.isArray(data.memos) ? `・メモ ${data.memos.length}件` : ''}）で、このスマホの今の記録を置き換えます。よろしいですか？`, '置き換える'))) return;
+    const n = await run(() => dutyLocal.replaceAll(uid, data.trips, data.goals || [], Array.isArray(data.memos) ? data.memos : undefined));
     if (n != null) { toast(`バックアップから戻しました（営業 ${n}件）`); document.querySelectorAll('dialog.storage-dialog[open]').forEach((x) => { x.close(); x.remove(); }); if (state.view === 'duty') showView('duty'); }
   });
   document.body.append(input);
@@ -2789,6 +2972,177 @@ function viewDuty(view) {
     if (d) { data = d; skew = dutyDate(d.now).getTime() - Date.now(); if (mode === 'today') draw(); else loadMonth(); }
     return d;
   };
+
+  // ---- メモ（テキスト・音声）。出庫中だけ、1タップで直接開く／録音を始める。メモはスマホの中だけに保存され、運行管理者にも見えません ----
+  const memoUrls = new Set();
+  const revokeMemoUrls = () => { memoUrls.forEach((u) => URL.revokeObjectURL(u)); memoUrls.clear(); };
+  const memoExt = (mime) => ((mime || '').includes('mp4') ? 'm4a' : (mime || '').includes('ogg') ? 'ogg' : 'webm');
+  const memoFileName = (m) => `営収メモ_${m.started_at.slice(0, 10)}_${m.started_at.slice(11, 19).replace(/:/g, '-')}.${memoExt(m.mime)}`;
+  const memoDurText = (sec) => (sec == null ? '' : `${Math.floor(sec / 60)}:${pad2d(Math.round(sec % 60))}`);
+  const downloadMemoBlob = (blob, name) => {
+    const a = h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  function memoButtons() {
+    return h('div', { class: 'duty-actions memo-actions' },
+      h('button', { class: 'btn ghost duty-big memo-btn', type: 'button', onclick: textMemoDialog }, '✏️ テキストメモ'),
+      h('button', { class: 'btn primary duty-big memo-btn', type: 'button', onclick: voiceMemoStart }, '🎤 音声メモ'));
+  }
+  function textMemoDialog() {
+    const started = memoNowStr();
+    const ta = h('textarea', { rows: 6, maxlength: 2000, placeholder: 'メモを入れてください', 'aria-label': 'メモ' });
+    openDialog('✏️ テキストメモ', h('div', { class: 'stack' },
+      h('p', { class: 'settle-when' }, `開始：${dutyMD(started)} ${started.slice(11)}（自動で記録されます）`),
+      h('p', { class: 'hint' }, 'メモはスマホの中だけに保存され、運行管理者にも見えません。'),
+      ta), (close) => [
+      h('button', { class: 'btn ghost', type: 'button', onclick: close }, 'キャンセル'),
+      h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+        if (!ta.value.trim()) { toast('メモを入れてください', true); ta.focus(); return; }
+        const d = await post('memo_add', { type: 'text', body: ta.value, started_at: started });
+        if (d) { close(); toast('メモを保存しました'); }
+      } }, '保存'),
+    ], 'duty-dialog');
+    setTimeout(() => ta.focus(), 100);
+  }
+  async function voiceMemoStart() {
+    const started = memoNowStr();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      toast('このブラウザでは音声メモを使えません', true);
+      return;
+    }
+    let stream = null;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {
+      toast('マイクを使えませんでした。マイクの許可を確認してください', true);
+      return;
+    }
+    // Apple系（Safari／iOS版Chrome等のWebKit）は mp4（.m4a）を優先する（sales v0.8.2 と同じ。変換はせず端末の形式のまま保存）
+    const isApple = /Apple/.test(navigator.vendor || '');
+    const mimeCandidates = isApple
+      ? ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
+      : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const mime = mimeCandidates.find((x) => { try { return MediaRecorder.isTypeSupported(x); } catch { return false; } }) || '';
+    let recorder = null;
+    try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch {
+      stream.getTracks().forEach((x) => x.stop());
+      toast('録音を始められませんでした', true);
+      return;
+    }
+    const chunks = [];
+    recorder.addEventListener('dataavailable', (e) => { if (e.data && e.data.size) chunks.push(e.data); });
+    const startedMs = Date.now();
+    const elapsed = h('span', { class: 'memo-elapsed' }, '0:00');
+    let settled = false;
+    let discard = false;
+    let timer = null;
+    const stopTracks = () => stream.getTracks().forEach((x) => x.stop());
+    const closeDlg = () => { if (dlg.isConnected) { dlg.close(); dlg.remove(); } };
+    const stopRec = (drop) => {
+      if (settled) return;
+      discard = !!drop;
+      if (recorder.state !== 'inactive') recorder.stop(); else { settled = true; clearInterval(timer); stopTracks(); }
+    };
+    recorder.addEventListener('stop', async () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(timer);
+      stopTracks();
+      if (discard) { closeDlg(); return; }
+      const blob = new Blob(chunks, { type: recorder.mimeType || mime });
+      const sec = Math.min(180, Math.round((Date.now() - startedMs) / 1000));
+      if (!blob.size) { closeDlg(); toast('音声を録音できませんでした', true); return; }
+      const d = await post('memo_add', { type: 'voice', started_at: started, blob, mime: blob.type, duration_sec: sec });
+      closeDlg();
+      if (d) toast('音声メモを保存しました');
+    });
+    const dlg = openDialog('🎤 音声メモ', h('div', { class: 'stack memo-rec' },
+      h('p', { class: 'settle-when' }, `開始：${dutyMD(started)} ${started.slice(11)}（自動で記録されます）`),
+      h('p', { class: 'memo-rec-state' }, '🔴 録音中 ', elapsed, h('span', { class: 'hint' }, ' ／ 3:00まで')),
+      h('p', { class: 'hint' }, '⚠ 停車中に使ってください。走行中は操作しないでください。'),
+      h('p', { class: 'hint' }, 'メモはスマホの中だけに保存され、運行管理者にも見えません。')), (close) => [
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => stopRec(true) }, 'キャンセル（破棄）'),
+      h('button', { class: 'btn primary duty-big', type: 'button', onclick: () => stopRec(false) }, '⏹ 停止して保存'),
+    ], 'duty-dialog');
+    dlg.addEventListener('close', () => { if (!settled) stopRec(true); });
+    timer = setInterval(() => {
+      const sec = Math.floor((Date.now() - startedMs) / 1000);
+      elapsed.textContent = `${Math.floor(sec / 60)}:${pad2d(sec % 60)}`;
+      if (sec >= 180) stopRec(false);
+    }, 250);
+    recorder.start(250);
+  }
+  async function loadMemoAudio(m, container) {
+    if (container.querySelector('audio')) return;
+    const r = await run(() => dutyApi('memo_audio', { params: { id: m.id } }));
+    if (!r || !r.blob) { toast('音声がありません', true); return; }
+    const url = URL.createObjectURL(r.blob);
+    memoUrls.add(url);
+    const audio = h('audio', { controls: true, src: url, class: 'memo-audio', preload: 'metadata' });
+    audio.addEventListener('error', () => toast('音声を再生できませんでした', true));
+    container.replaceChildren(audio);
+    audio.play().catch(() => { if (audio.error) toast('音声を再生できませんでした', true); });
+  }
+  async function downloadMemoAudio(m) {
+    const r = await run(() => dutyApi('memo_audio', { params: { id: m.id } }));
+    if (!r || !r.blob) { toast('音声がありません', true); return; }
+    downloadMemoBlob(r.blob, memoFileName(m));
+    toast('音声ファイルを保存しました');
+  }
+  function memoEditDialog(m, onChange) {
+    const ta = h('textarea', { rows: 6, maxlength: 2000, 'aria-label': 'メモ' }, m.body || '');
+    openDialog('✏️ メモを直す', h('div', { class: 'stack' },
+      h('p', { class: 'settle-when' }, `${dutyMD(m.started_at)} ${m.started_at.slice(11)}`),
+      ta), (close) => [
+      h('button', { class: 'btn ghost', type: 'button', onclick: close }, 'キャンセル'),
+      h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+        if (!ta.value.trim()) { toast('メモを入れてください', true); ta.focus(); return; }
+        if (onChange) {
+          const r = await run(() => dutyApi('memo_update', { body: { id: m.id, body: ta.value } }));
+          if (!r) return;
+          close(); toast('保存しました'); onChange();
+        } else if (await post('memo_update', { id: m.id, body: ta.value })) { close(); toast('保存しました'); }
+      } }, '保存'),
+    ], 'duty-dialog');
+    setTimeout(() => ta.focus(), 100);
+  }
+  async function memoDelete(m, onChange) {
+    if (!(await confirmDialog('メモの削除', 'このメモを削除します。よろしいですか？', '削除する', true))) return;
+    if (onChange) {
+      const r = await run(() => dutyApi('memo_delete', { body: { id: m.id } }));
+      if (!r) return;
+      toast('削除しました'); onChange();
+    } else if (await post('memo_delete', { id: m.id })) toast('削除しました');
+  }
+  function memoSection(memos, onChange = null) {
+    if (!memos || !memos.length) return null;
+    const row = (m) => {
+      const player = h('div', { class: 'memo-player' });
+      const ops = [];
+      if (m.type === 'text') {
+        ops.push(h('button', { class: 'btn ghost small', type: 'button', onclick: () => memoEditDialog(m, onChange) }, '✏ 編集'));
+      } else if (!m.audio_missing) {
+        ops.push(h('button', { class: 'btn ghost small', type: 'button', onclick: () => loadMemoAudio(m, player) }, '▶ 再生'));
+        ops.push(h('button', { class: 'btn ghost small', type: 'button', onclick: () => downloadMemoAudio(m) }, '⬇ ファイルに保存'));
+      }
+      ops.push(h('button', { class: 'btn ghost small memo-del', type: 'button', onclick: () => memoDelete(m, onChange) }, '削除'));
+      return h('div', { class: 'memo-row' },
+        h('div', { class: 'memo-head' },
+          h('span', { class: 'memo-time' }, m.started_at.slice(11, 19)),
+          h('span', { class: 'tag' }, m.type === 'voice' ? '🎤 音声' : '✏️ テキスト'),
+          m.trip_id != null ? h('span', { class: 'tag soft' }, '実車中') : null),
+        m.type === 'text' ? h('p', { class: 'memo-body' }, m.body)
+          : m.audio_missing ? h('p', { class: 'hint' }, '音声はありません（バックアップから戻したメモのため、再生・ファイル保存はできません）')
+            : h('p', { class: 'memo-body' }, `音声メモ${m.duration_sec != null ? `（${memoDurText(m.duration_sec)}）` : ''}`),
+        m.type === 'voice' && !m.audio_missing ? player : null,
+        h('div', { class: 'memo-ops' }, ops));
+    };
+    return h('div', { class: 'stack' },
+      h('h3', {}, `メモ（${memos.length}件）`),
+      h('p', { class: 'hint' }, 'メモはスマホの中だけに保存され、運行管理者にも見えません。'),
+      h('div', { class: 'duty-list memo-list' }, memos.map(row)));
+  }
+  const totalDeparturesLine = () => (data && data.total_departures != null
+    ? h('p', { class: 'hint duty-total-departures' }, `みんなの通算出庫回数：${Number(data.total_departures).toLocaleString()}回`) : null);
 
   // ---- 月の集計・目標・カレンダー ----
   const ymShift = (v, n) => { const [y, m] = v.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad2d(d.getMonth() + 1)}`; };
@@ -2939,6 +3293,7 @@ function viewDuty(view) {
 
   function draw() {
     if (!data || mode !== 'today') return;
+    revokeMemoUrls();
     const o = data.open;
     const alarmText = data.alarms.length ? `帰庫の ${data.alarms.map(dutyDur).join('前・')}前 に通知` : '帰庫前の通知：なし';
     const alarmLine = h('p', { class: 'duty-alarm' }, `🔔 ${alarmText}`,
@@ -2953,7 +3308,8 @@ function viewDuty(view) {
         // 出庫していなくても営業は記録できる（出庫を忘れたときなど）
         data.trip || data.trips.length ? tripBlock() : null,
         tripList(),
-        recentList());
+        recentList(),
+        totalDeparturesLine());
       return;
     }
     const lastBreak = o.breaks.length ? o.breaks[o.breaks.length - 1] : null;
@@ -2968,6 +3324,9 @@ function viewDuty(view) {
       o.on_break ? h('p', { class: 'duty-onbreak' }, `☕ 休憩中（${dutyHM(lastBreak.started_at)}から）`) : null,
       // いちばんよく押す「営業開始・営業終了」を上に置く（iPhoneSE でも開いてすぐ押せる位置）
       tripBlock(),
+      // メモは出庫中だけ。どちらも1タップで直接開く／録音を始める
+      memoButtons(),
+      h('p', { class: 'hint memo-note' }, 'メモはスマホの中だけに保存され、運行管理者にも見えません。'),
       // 実車中は「休憩を始める」「帰庫する」を押せない（営業終了してから）
       h('div', { class: 'duty-actions' },
         h('button', {
@@ -2981,8 +3340,10 @@ function viewDuty(view) {
       storageNote(),
       alarmLine,
       h('button', { class: 'link', type: 'button', onclick: () => editDialog(o) }, '出庫時刻・オドメーター・休憩を直す'),
+      memoSection(data.memos),
       tripList(),
-      recentList());
+      recentList(),
+      totalDeparturesLine());
   }
 
   // ---- 乗務記録の削除（日ごと・月分ごと）。元に戻せないので、確認のチェックを入れてから消す ----
@@ -2996,7 +3357,7 @@ function viewDuty(view) {
         h('p', {}, '次の記録を削除します。'),
         h('ul', {}, items.map((t) => h('li', {}, t))),
         h('p', { class: 'purge-warn' }, '⚠ 削除した記録は元に戻せません（復元できません）。'
-          + (dutyIsLocal() ? '必要なら、先に「メニュー」→「乗務記録の保存場所」→「バックアップを保存」をしてください。' : '必要なら、先に「CSVで保存」「月のCSVを保存」で控えをとってください。')),
+          + (dutyIsLocal() ? '必要なら、先に「メニュー」→「営収メモの保存場所」→「バックアップを保存」をしてください。' : '必要なら、先に「CSVで保存」「月のCSVを保存」で控えをとってください。')),
         h('label', { class: 'radio-line' }, ok, h('span', {}, h('b', {}, '元に戻せないことを理解しました')))), (close) => [
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { resolve(false); close(); } }, 'キャンセル'),
         delBtn = h('button', { class: 'btn danger', type: 'button', disabled: true, onclick: () => { resolve(true); close(); } }, '削除する'),
@@ -3405,6 +3766,7 @@ function viewDuty(view) {
         summaryView(r.summary),
         exportButtons(r),
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => { closeFn(); editDialog(x); } }, '出庫・帰庫・休憩を直す'),
+        memoSection(r.memos, fill),
         tripList(r.trips, fill, r.summary) || h('p', { class: 'hint' }, 'この勤務の営業の記録はありません。'),
         x.open ? null : h('button', { class: 'link danger purge-link', type: 'button', onclick: () => purgeDay(x, closeFn) }, `🗑 この日（${dutyMD(x.started_at)}）の記録を削除`));
     };
@@ -6115,7 +6477,7 @@ function viewSettings(view) {
     const name = h('input', { value: w ? w.name : '', placeholder: '勤務形態名', 'aria-label': '勤務形態名', maxlength: 50 });
     const hours = h('input', { type: 'number', min: 0, max: 72, value: w ? w.logout_hours : 14, 'aria-label': '自動ログアウト時間（0は自動ログアウトなし）' });
     // 最大拘束時間（乗務記録の帰庫期限＝出庫時刻＋この時間）。0.5時間刻み
-    const restraint = h('input', { type: 'number', min: 1, max: 30, step: 0.5, value: w && w.restraint_minutes ? w.restraint_minutes / 60 : 13, 'aria-label': '最大拘束時間（時間）', title: '最大拘束時間（乗務記録の帰庫期限＝出庫時刻＋この時間）' });
+    const restraint = h('input', { type: 'number', min: 1, max: 30, step: 0.5, value: w && w.restraint_minutes ? w.restraint_minutes / 60 : 13, 'aria-label': '最大拘束時間（時間）', title: '最大拘束時間（営収メモの帰庫期限＝出庫時刻＋この時間）' });
     // 休憩の通知（出庫または前の休憩から、この時間たったら乗務員に休憩をすすめる）。空欄・0は通知しない
     const breakAlert = h('input', { type: 'number', min: 0, max: 12, step: 0.5, value: w && w.break_alert_minutes ? w.break_alert_minutes / 60 : '', placeholder: 'なし', 'aria-label': '休憩の通知（時間。空欄は通知しない）', title: '出庫または前の休憩から、この時間たったら乗務員に休憩をすすめる通知を送ります（空欄・0は通知しない）' });
     return h('div', { class: 'type-row' }, name,
@@ -6253,7 +6615,7 @@ function viewSettings(view) {
     onchange: () => run(async () => {
       const r = await api('nippou_settings_save', { body: { enabled: nippouToggle.checked } });
       nippouToggle.checked = !!r.nippou_enabled;
-      toast(r.nippou_enabled ? '乗務員の画面に「乗務記録」を出すようにしました（乗務員は、アプリを開き直すと出ます）' : '「乗務記録」を出さないようにしました');
+      toast(r.nippou_enabled ? '乗務員の画面に「営収メモ」を出すようにしました（乗務員は、アプリを開き直すと出ます）' : '「営収メモ」を出さないようにしました');
     }),
   });
 
@@ -6285,10 +6647,10 @@ function viewSettings(view) {
     item('会社名・営業所', '会社名、営業所の追加・変更・削除、オペレーターの見える範囲', orgBox),
     item('勤務形態と自動ログアウト', '勤務形態ごとの自動ログアウトの時間と最大拘束時間',
       h('p', { class: 'hint' }, '自動ログアウト：ログインした時刻から指定時間後に自動でログアウトします。0にすると自動ログアウトしません。変更は次にログインしたときから反映されます。'),
-      h('p', { class: 'hint' }, '最大拘束：乗務員の乗務記録で、出庫時刻からこの時間後を帰庫期限にします（0.5時間刻み）。変更は次の出庫から反映されます。'),
+      h('p', { class: 'hint' }, '最大拘束：乗務員の営収メモで、出庫時刻からこの時間後を帰庫期限にします（0.5時間刻み）。変更は次の出庫から反映されます。'),
       h('p', { class: 'hint' }, '休憩の通知：出庫してから、または前の休憩を終えてから、この時間たったら乗務員に「休憩をとりましょう」と通知します（0.5時間刻み・空欄は通知しない）。乗務員が「休憩を始める」を押すと数え直します。実車中は送らず、営業が終わってから送ります。'), typesBox),
-    item('乗務記録（乗務員）', '乗務員が勤務・営業を記録する「乗務記録」を使うか、配車の種類・支払い方法',
-      h('label', { class: 'radio-line' }, nippouToggle, h('span', {}, h('b', {}, '乗務員の画面に「乗務記録」を出す'), h('br'),
+    item('営収メモ（乗務員）', '乗務員が勤務・営業を記録する「営収メモ」を使うか、配車の種類・支払い方法',
+      h('label', { class: 'radio-line' }, nippouToggle, h('span', {}, h('b', {}, '乗務員の画面に「営収メモ」を出す'), h('br'),
         h('small', { class: 'hint' }, '乗務員が出庫・帰庫・休憩・営業（実車）を記録し、帰庫期限の前に通知を受け取れます。乗務員が入力した記録は本人だけが見られ、運行管理者・オペレーターは見られません。記録は1年たつと自動で消えます。最大拘束時間は「勤務形態と自動ログアウト」で設定します。'))),
       h('div', { class: 'two-col' },
         h('div', { class: 'stack' }, h('label', {}, '配車の種類（1行に1つ、12個まで）'), tripDispatch),
@@ -6320,7 +6682,7 @@ function viewSettings(view) {
           toast('売上・営業収入の定義を保存しました（乗務員の集計は、すぐこの定義で計算されます）');
         }),
       }, '売上・営業収入の定義を保存')),
-    item('指定料金の設定', '乗務記録の清算で、迎車・時間指定・車種指定を押したときに「指定料他」へ入る額',
+    item('指定料金の設定', '営収メモの清算で、迎車・時間指定・車種指定を押したときに「指定料他」へ入る額',
       h('p', { class: 'hint' }, '乗務員が営業の清算で「迎車料あり」「時間指定あり」「車種指定あり」を押すと、ここで決めた額が「指定料他」の欄に足されます（外すと引かれます）。乗務員は金額を手で直すこともできます。0円の項目は足しません。'),
       h('div', { class: 'stack fee-settings' },
         h('label', { class: 'money-row' }, h('span', {}, '迎車料金'), feeBox.pickup, h('span', {}, '円')),
@@ -6334,7 +6696,7 @@ function viewSettings(view) {
           const r = await api('nippou_settings_save', { body: { fees: { pickup: feeBox.pickup.value, time: feeBox.time.value, car: feeBox.car.value, time_car_single: feeSingle.checked } } });
           ['pickup', 'time', 'car'].forEach((k) => { feeBox[k].value = r.fees[k] ? String(r.fees[k]) : ''; });
           feeSingle.checked = !!r.fees.time_car_single;
-          toast('指定料金を保存しました（乗務員は、乗務記録を開き直すと反映されます）');
+          toast('指定料金を保存しました（乗務員は、営収メモを開き直すと反映されます）');
         }),
       }, '指定料金を保存')),
     item('締め日', '乗務員の「月の集計」と「目標」を区切る日（月ごと）',

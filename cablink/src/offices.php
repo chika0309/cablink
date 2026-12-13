@@ -101,7 +101,7 @@ function android_app_available(): bool
 }
 
 /**
- * CabLink の正式なアドレス（設定 → 会社名・営業所。例：https://cablink.example.com/）。空なら ''。
+ * CabLink の正式なアドレス（設定 → 会社名・営業所。例：https://cablink.taxi-memo.com/）。空なら ''。
  * アドレスを変えたときに設定すると、古いアドレスで開いた人に「アドレスが変わりました」と知らせ、配布用紙のQRコードもこのアドレスにする
  */
 function canonical_url(): string

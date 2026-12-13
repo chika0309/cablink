@@ -23,9 +23,11 @@ if ($canonical !== '') {
     }
 }
 // frame-ancestors：同じサイト（運行ナビなど）の中に埋め込んで表示できる。サブドメインに置いたときは、親のサイト
-// （cablink.example.com なら https://example.com）からの埋め込みも許す。ほかのサイトからの埋め込みは拒否する。
-$frameAncestors = "'self'" . (($parent = parent_site_origin()) !== null ? ' ' . $parent : '');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors {$frameAncestors}");
+// （cablink.taxi-memo.com なら https://taxi-memo.com）と運行ナビ（https://navi.taxi-memo.com）からの埋め込みも許す。
+// ほかのサイトからの埋め込みは拒否する。
+$frameAncestors = implode(' ', array_merge(["'self'"], embed_site_origins()));
+header("Content-Security-Policy: default-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors {$frameAncestors}");
+header("Permissions-Policy: microphone=(self)");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-cache');

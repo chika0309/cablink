@@ -20,12 +20,36 @@ function nippou_enabled(): bool
     return setting('nippou_enabled', '0') === '1';
 }
 
+// ---- 通算出庫回数カウンタ（このインストール全体の全乗務員の出庫累計。settings に 'duty_departure_total' で持つ） ----
+// 誰が出庫したかは残さない（合計だけ）。勤務を削除しても減らない。監査ログにも残さない。
+function duty_departure_total(): int
+{
+    return max(0, (int) setting('duty_departure_total', '0'));
+}
+
+/** 出庫の成功時に合計を1つ足す。単一の UPDATE 相当（upsert）で原子的に行い、失敗しても出庫処理は止めない */
+function duty_departure_count_up(): void
+{
+    try {
+        $driver = (string) (cfg('db')['driver'] ?? 'sqlite');
+        if ($driver === 'mysql') {
+            q("INSERT INTO settings (setting_key, setting_value) VALUES ('duty_departure_total', '1')
+               ON DUPLICATE KEY UPDATE setting_value = CAST(setting_value AS UNSIGNED) + 1");
+        } else {
+            q("INSERT INTO settings (setting_key, setting_value) VALUES ('duty_departure_total', '1')
+               ON CONFLICT(setting_key) DO UPDATE SET setting_value = CAST(setting_value AS INTEGER) + 1");
+        }
+    } catch (Throwable $e) {
+        error_log('duty_departure_count_up: ' . $e->getMessage());
+    }
+}
+
 // 日報を使える乗務員（本人）だけを通す
 function require_duty_crew(): array
 {
     $s = require_crew();
     if (!nippou_enabled()) {
-        throw new ApiError('乗務記録は使えません（運行管理者の設定でオフになっています）', 403);
+        throw new ApiError('営収メモは使えません（運行管理者の設定でオフになっています）', 403);
     }
     return $s;
 }
@@ -170,6 +194,8 @@ function duty_status(): array
         'trips' => ($curTrips = trips_for_duty($uid, $open)),
         'trip_options' => trip_options(),
         'storage' => duty_storage($uid),
+        // みんなの通算出庫回数（このインストール全体の合計。乗務員の画面の下部に小さく出すだけ）
+        'total_departures' => duty_departure_total(),
         // 休憩の通知：勤務形態の設定（分）と、次に休憩をすすめる時刻（休憩中・設定なしは null）
         'break_alert' => duty_break_alert_info($s, $open ? duty_row($open) : null),
         'calc_defs' => nippou_defs(),
@@ -212,6 +238,8 @@ function duty_start(array $in): array
         [$uid, substr($started, 0, 10), $started, duty_add_minutes($started, $restraint), $odo, $restraint,
          implode(',', duty_alarm_prefs($uid)), duty_sent_before_now($started, $restraint, duty_alarm_prefs($uid)), $now, $now]
     );
+    // 通常の新規出庫のときだけ、みんなの通算出庫回数に+1する（続き＝duty_continue では増やさない。失敗しても出庫は止めない）
+    duty_departure_count_up();
     return ($purged !== null ? ['purged' => $purged] : []) + duty_status();
 }
 
