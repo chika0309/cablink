@@ -1209,6 +1209,10 @@ async function showMenu() {
       ? h('button', { class: 'btn ghost wide menu-two-line', type: 'button', onclick: () => { close(); showDutyStorage(); } },
         '🗂 営収メモの保存場所', h('small', {}, `今：${dutyIsLocal() ? 'このスマホ' : 'サーバー'}`))
       : null,
+    state.session.user.role === 'crew' && state.session.nippou_enabled
+      ? h('button', { class: 'btn ghost wide menu-two-line', type: 'button', onclick: () => { close(); showDutyNoMoney(); } },
+        '🕒 営収メモの金額の記録', h('small', {}, `今：${state.session.nippou_no_money ? '入力しない（時間と位置だけ）' : '金額を入力する'}`))
+      : null,
     env.mobile ? installSection : null,
     h('h3', {}, '通知'), statusText, status === 'unsupported' || status === 'denied' ? null : pushBtn,
     isStaff(state.session.user.role) ? await notifyPrefsSection() : null,
@@ -1353,6 +1357,10 @@ function dutyHelpSections(s) {
       '料金の内訳（指定料他・ETC・その他）を入れると、運賃（＝料金−指定料他−ETC−その他）を自動で計算します。「迎車料あり」「時間指定あり」「車種指定あり」を押すと、会社が決めた額が指定料他に入ります。',
       'チップは料金・売上・営業収入には入れず、合計だけを集計・帳票に出します。',
       '配車の種類・メモも入れられます。日時・住所・天気がまちがっていたときは「日時・住所・天気を直す」で直せます。'),
+    helpSection('金額を入力しない使い方',
+      '「メニュー」→「🕒 営収メモの金額の記録」で「金額を入力しない（時間と位置だけ記録）」をオンにすると、金額を入れずに使えます。売上を記録する必要がない人向けです。',
+      '営業終了を押しても清算の入力は出ず、そのまま記録されます。営業の一覧・集計では金額を出さず、勤務時間・営業回数と出発地・到着地を中心に出します。',
+      'この設定は本人のものです。オフに戻すと、金額の入力・表示が元に戻ります（記録した内容はそのままです）。帳票・CSVの形式は変わりません（金額の欄は空欄になります）。'),
     helpSection('迎車キャンセル・メーター誤操作',
       '迎車でお客様が乗らなかったときや、メーターを押し間違えたときは、実車中に「🚫 キャンセル・メーター誤操作」を押し、記録の種類（お客様都合迎車キャンセル・乗務員都合迎車キャンセル・メーター誤操作）を選んで保存します。',
       'メーター誤操作のときは、間違って押したもの（迎車・時間指定(予約)・車種指定）を選びます（いくつでも）。理由や状況はコメントに書けます。',
@@ -1467,7 +1475,7 @@ const CREW_GUIDE_ALL = [
   ['📨', '届いたメッセージ', ['新しいメッセージが届くと、上の「メッセージ」に数字が付きます。', '送ったメッセージの下に「✓ 既読」と出たら、運行管理者・オペレーターが読んだ合図です。', 'メッセージは決まった日数がたつと自動で消えます。文章は「📝 文章を保存」、添付ファイルは「📎 〇〇を保存」で残せます。']],
   ['📄', '資料を見る', ['上の「資料」で、点呼場などで掲示した資料を見返せます。', 'タイトルを押すと開きます。画面を下へスクロールすると、古い資料も見られます。', '🔒の付いた資料はパスワード付きです。見るだけで、保存はできません。']],
   // 乗務記録（会社の設定でオンのときだけ出す）
-  ['🚕', '営収メモをつける', ['上の「営収メモ」で、出庫・休憩・帰庫と、営業（実車）・売上を記録できます。記録はあなただけが見られます。', '「出庫する」→ お客様を乗せたら「営業開始」、降ろしたら「営業終了」で清算（料金・支払い方法）を入れます。', '出庫中は「✏️ テキストメモ」「🎤 音声メモ」も1タップで使えます。メモはスマホの中だけに保存され、運行管理者にも見えません。', '帰庫期限の前や休憩の時間には通知でお知らせします。「月の集計」で1か月分の合計と目標も見られます。'], 'duty'],
+  ['🚕', '営収メモをつける', ['上の「営収メモ」で、出庫・休憩・帰庫と、営業（実車）・売上を記録できます。記録はあなただけが見られます。', '「出庫する」→ お客様を乗せたら「営業開始」、降ろしたら「営業終了」で清算（料金・支払い方法）を入れます。', '金額を入れずに時間と位置だけを記録したいときは、「メニュー」→「🕒 営収メモの金額の記録」で「金額を入力しない」をオンにできます。', '出庫中は「✏️ テキストメモ」「🎤 音声メモ」も1タップで使えます。メモはスマホの中だけに保存され、運行管理者にも見えません。', '帰庫期限の前や休憩の時間には通知でお知らせします。「月の集計」で1か月分の合計と目標も見られます。'], 'duty'],
   ['🔔', '通知をオンにする', ['「メニュー」→「通知をオンにする」を押し、「許可」を選ぶと、メッセージが届いたときに知らせます。', env.ios ? 'iPhoneは、先にホーム画面に追加して、ホーム画面のCabLinkから開いてください（手順は「メニュー」にあります）。' : 'ホーム画面に追加しておくと、アイコンからすぐ開けます（手順は「メニュー」にあります）。']],
   ['❓', '困ったときは', ['右上の「ヘルプ」に、くわしい使い方があります。', 'このガイドは「メニュー」→「使い方ガイド」で、いつでもまた見られます。', '分からないことは、運行管理者に聞いてください。']],
 ];
@@ -2010,34 +2018,43 @@ function outcomeBreakdown(s) {
   if (s.misop) parts.push(`メーター誤操作 ${s.misop}`);
   return parts.length ? `うち ${parts.join('・')}` : '';
 }
-// その日（1回の勤務）の集計を出す部品
-function summaryView(s) {
+// その日（1回の勤務）の集計を出す部品。nm：金額を入力しないモード（金額の欄は出さず、時間と回数を中心に出す）
+function summaryView(s, nm) {
   if (!s) return null;
   const cell = (label, value, cls) => h('div', { class: 'sum-cell' + (cls ? ' ' + cls : '') }, h('span', { class: 'sum-label' }, label), h('span', { class: 'sum-value' }, value));
   const table = (title, rows, valueLabel, key) => (rows.length ? h('div', { class: 'sum-table' }, h('h4', {}, title),
     h('table', {}, h('tbody', {}, rows.map((r) => h('tr', {}, h('th', {}, r.name), h('td', {}, `${r.count}回`), h('td', {}, yen(r[key]))))))) : null);
   return h('div', { class: 'sum' },
-    s.unsettled ? h('p', { class: 'duty-hint' }, `清算の入力がまだの営業が ${s.unsettled}件 あります。金額が集計に入っていません。`) : null,
-    h('div', { class: 'sum-grid sum-main' },
-      cell('営業収入', yen(s.revenue), 'big'), cell('売上', yen(s.sales)), cell('営業回数', `${s.trips}回`)),
+    s.unsettled && !nm ? h('p', { class: 'duty-hint' }, `清算の入力がまだの営業が ${s.unsettled}件 あります。金額が集計に入っていません。`) : null,
+    nm
+      ? h('div', { class: 'sum-grid sum-main' },
+        cell('営業回数', `${s.trips}回`, 'big'), cell('拘束時間', dutyDur(s.restraint_minutes)), cell('実働時間', dutyDur(s.working_minutes)))
+      : h('div', { class: 'sum-grid sum-main' },
+        cell('営業収入', yen(s.revenue), 'big'), cell('売上', yen(s.sales)), cell('営業回数', `${s.trips}回`)),
     outcomeBreakdown(s) ? h('p', { class: 'hint sum-outcome' }, `営業回数 ${s.trips}回の${outcomeBreakdown(s)}（金額なし）`) : null,
     s.misop ? h('p', { class: 'hint sum-outcome' }, `メーター誤操作の内容：迎車 ${s.misop_pickup}回・時間指定(予約) ${s.misop_time}回・車種指定 ${s.misop_car}回`) : null,
-    h('div', { class: 'sum-grid' },
-      cell('拘束時間', dutyDur(s.restraint_minutes)), cell('休憩', dutyDur(s.break_minutes)), cell('実働時間', dutyDur(s.working_minutes)),
-      cell('実車時間', dutyDur(s.occupied_minutes) + (s.occupied_rate != null ? `（${s.occupied_rate}%）` : '')),
-      cell('走行距離', s.distance != null ? `${s.distance.toLocaleString()}km` : '—'),
-      cell('キロ営収', s.revenue_per_km != null ? `${s.revenue_per_km.toLocaleString()}円/km` : '—'),
-      cell('時間あたり営収', s.revenue_per_hour != null ? `${s.revenue_per_hour.toLocaleString()}円/時` : '—'),
-      cell('平均単価', yen(s.average)),
-      cell('現収（納金額）', yen(s.cash), 'cash')),
-    h('div', { class: 'sum-grid' },
+    nm
+      ? h('div', { class: 'sum-grid' },
+        cell('休憩', dutyDur(s.break_minutes)),
+        cell('実車時間', dutyDur(s.occupied_minutes) + (s.occupied_rate != null ? `（${s.occupied_rate}%）` : '')),
+        cell('走行距離', s.distance != null ? `${s.distance.toLocaleString()}km` : '—'),
+        cell('迎車料あり', `${s.pickup_fee}回`), cell('時間指定', `${s.time_designated}回`), cell('車種指定', `${s.car_designated}回`))
+      : h('div', { class: 'sum-grid' },
+        cell('拘束時間', dutyDur(s.restraint_minutes)), cell('休憩', dutyDur(s.break_minutes)), cell('実働時間', dutyDur(s.working_minutes)),
+        cell('実車時間', dutyDur(s.occupied_minutes) + (s.occupied_rate != null ? `（${s.occupied_rate}%）` : '')),
+        cell('走行距離', s.distance != null ? `${s.distance.toLocaleString()}km` : '—'),
+        cell('キロ営収', s.revenue_per_km != null ? `${s.revenue_per_km.toLocaleString()}円/km` : '—'),
+        cell('時間あたり営収', s.revenue_per_hour != null ? `${s.revenue_per_hour.toLocaleString()}円/時` : '—'),
+        cell('平均単価', yen(s.average)),
+        cell('現収（納金額）', yen(s.cash), 'cash')),
+    nm ? null : h('div', { class: 'sum-grid' },
       cell('料金', yen(s.charge_total)), cell('うち未収', yen(s.uncollected_total)),
       cell('運賃', yen(s.fare_total)), cell('指定料他', yen(s.designation_total)), cell('ETC', yen(s.etc_total)), cell('その他', yen(s.other_total)),
       cell('チップ（売上外）', yen(s.tip_total)),
       cell('迎車料あり', `${s.pickup_fee}回`), cell('時間指定', `${s.time_designated}回`), cell('車種指定', `${s.car_designated}回`)),
-    table('支払い方法別（料金：現収＝現金・未収＝選んだ方法）', s.by_payment, '金額', 'amount'),
-    table('配車の種類別（営業収入）', s.by_dispatch, '営業収入', 'revenue'),
-    h('p', { class: 'hint sum-defs' }, `売上＝${s.defs.sales}、営業収入＝${s.defs.revenue}。キロ営収は営業収入÷走行距離（オドメーターを入れたときだけ）。`));
+    nm ? null : table('支払い方法別（料金：現収＝現金・未収＝選んだ方法）', s.by_payment, '金額', 'amount'),
+    nm ? null : table('配車の種類別（営業収入）', s.by_dispatch, '営業収入', 'revenue'),
+    nm ? null : h('p', { class: 'hint sum-defs' }, `売上＝${s.defs.sales}、営業収入＝${s.defs.revenue}。キロ営収は営業収入÷走行距離（オドメーターを入れたときだけ）。`));
 }
 
 // CSV で保存・印刷（PDF）のボタン。押したときに勤務の内容を読み直してから作る
@@ -2784,6 +2801,29 @@ function dutyStorageHelp(kind) {
 }
 
 const DUTY_BACKUP_KEY = 'cablink_duty_backup_at';
+// ---- 金額を入力しない使い方（時間と位置だけ記録。メニューから。本人の設定） ----
+function showDutyNoMoney() {
+  const chk = h('input', { type: 'checkbox', checked: !!state.session.nippou_no_money });
+  openDialog('営収メモの金額の記録', h('div', { class: 'stack' },
+    h('label', { class: 'radio-line' }, chk, h('span', {}, h('b', {}, '金額を入力しない（時間と位置だけ記録）'), h('br'),
+      h('small', { class: 'hint' }, 'オンにすると、営業の開始・終了で金額を聞かず、一覧・集計でも金額を出しません。勤務時間・営業回数と、出発地・到着地だけを記録したい人向けです。'))),
+    h('p', { class: 'hint' }, '営業終了を押しても清算の入力は出ず、そのまま記録されます。営業の一覧・集計では金額を出さず、勤務時間・営業回数と出発地・到着地を中心に出します。'),
+    h('p', { class: 'hint' }, 'この設定は本人のもので、記録した内容はそのまま残ります。オフに戻すと、金額の入力・表示が元に戻ります。帳票・CSVの形式は変わりません（金額の欄は空欄になります）。')), (close) => [
+    h('button', { class: 'btn ghost', type: 'button', onclick: close }, '閉じる'),
+    h('button', {
+      class: 'btn primary', type: 'button',
+      onclick: async () => {
+        const r = await run(() => api('duty_no_money_save', { body: { no_money: chk.checked } }));
+        if (r === undefined) return;
+        state.session.nippou_no_money = !!r.no_money;
+        close();
+        toast(r.no_money ? '金額を入力しない使い方にしました' : '金額を入力する使い方に戻しました');
+        if (state.view === 'duty') showView('duty');
+      },
+    }, '保存'),
+  ], 'duty-dialog');
+}
+
 function showDutyStorage() {
   const cur = dutyIsLocal() ? 'local' : 'server';
   const uid = state.session.user.id;
@@ -2935,6 +2975,16 @@ function viewDuty(view) {
   let skew = 0; // サーバーの時計との差（端末の時計がずれていても、帰庫までの時間を正しく出す）
   const nowMs = () => Date.now() + skew;
   const box = h('div', { class: 'duty stack' });
+  // 金額を入力しないモード（本人の設定。時間と位置だけを記録する人向け）
+  const noMoney = () => !!(data && data.no_money);
+  // 所属と勤務形態（会社の設定がどれかを、出庫ボタンの近くに控えめに出す。Lite のプロフィール名表示にあたるもの）
+  const profileLine = () => {
+    const parts = [];
+    const office = state.session && state.session.office;
+    if (office && office.name) parts.push(`所属：${office.name}`);
+    if (data && data.work_type) parts.push(`勤務形態：${data.work_type}`);
+    return parts.length ? h('p', { class: 'profile-line' }, parts.join('・')) : null;
+  };
   const pushHint = h('p', { class: 'duty-hint', hidden: true }, '🔕 通知がオフです（帰庫前の通知が届きません）。「メニュー」からオンにしてください。');
   // 「きょう」と「月の集計」の切り替え（選んだほうを、この端末で覚えておく）
   let mode = 'today';
@@ -3167,30 +3217,40 @@ function viewDuty(view) {
     const diff = t.revenue - t.prev_revenue;
     const isNow = m.ym >= m.current_ym;
     const md = (s) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+    const nm = noMoney();
     setKids(box,
       h('div', { class: 'month-nav' },
         h('button', { class: 'btn ghost', type: 'button', 'aria-label': '前の月', onclick: () => loadMonth(ymShift(m.ym, -1)) }, '◀'),
         h('div', { class: 'month-title' }, h('h2', {}, `${ymLabel(m.ym)}分`), h('span', { class: 'month-period' }, `${md(m.period_from)}〜${md(m.period_to)}`)),
         h('button', { class: 'btn ghost', type: 'button', 'aria-label': '次の月', disabled: isNow, onclick: () => loadMonth(ymShift(m.ym, 1)) }, '▶')),
-      goalBlock(g, t),
-      t.unsettled ? h('p', { class: 'duty-hint' }, `清算の入力がまだの営業が ${t.unsettled}件 あります。金額が集計に入っていません。`) : null,
-      h('div', { class: 'sum-grid sum-main' },
-        cell('営業収入', yen(t.revenue), 'big'), cell('売上', yen(t.sales)), cell('出番数', `${t.shifts}回`)),
-      h('div', { class: 'sum-grid' },
-        cell('営業回数', `${t.trips}回`),
-        cell('走行距離', t.distance ? `${t.distance.toLocaleString()}km` : '—'),
-        cell('キロ営収', t.revenue_per_km != null ? `${t.revenue_per_km.toLocaleString()}円/km` : '—'),
-        cell('時間あたり営収', t.revenue_per_hour != null ? `${t.revenue_per_hour.toLocaleString()}円/時` : '—'),
-        cell('1出番あたり', yen(t.revenue_per_shift)),
-        cell('前月の営業収入', yen(t.prev_revenue) + (t.prev_revenue ? `（${diff >= 0 ? '+' : '−'}${Math.abs(diff).toLocaleString()}）` : '')),
-        cell('チップ（売上外）', yen(t.tips))),
+      // 金額を入力しないモードでは、目標（金額）と金額の集計は出さず、勤務時間と回数を中心にする
+      nm ? null : goalBlock(g, t),
+      t.unsettled && !nm ? h('p', { class: 'duty-hint' }, `清算の入力がまだの営業が ${t.unsettled}件 あります。金額が集計に入っていません。`) : null,
+      nm
+        ? h('div', { class: 'sum-grid sum-main' },
+          cell('出番数', `${t.shifts}回`, 'big'), cell('営業回数', `${t.trips}回`), cell('実働時間', dutyDur(t.working_minutes)))
+        : h('div', { class: 'sum-grid sum-main' },
+          cell('営業収入', yen(t.revenue), 'big'), cell('売上', yen(t.sales)), cell('出番数', `${t.shifts}回`)),
+      nm
+        ? h('div', { class: 'sum-grid' },
+          cell('走行距離', t.distance ? `${t.distance.toLocaleString()}km` : '—'))
+        : h('div', { class: 'sum-grid' },
+          cell('営業回数', `${t.trips}回`),
+          cell('走行距離', t.distance ? `${t.distance.toLocaleString()}km` : '—'),
+          cell('キロ営収', t.revenue_per_km != null ? `${t.revenue_per_km.toLocaleString()}円/km` : '—'),
+          cell('時間あたり営収', t.revenue_per_hour != null ? `${t.revenue_per_hour.toLocaleString()}円/時` : '—'),
+          cell('1出番あたり', yen(t.revenue_per_shift)),
+          cell('前月の営業収入', yen(t.prev_revenue) + (t.prev_revenue ? `（${diff >= 0 ? '+' : '−'}${Math.abs(diff).toLocaleString()}）` : '')),
+          cell('チップ（売上外）', yen(t.tips))),
       outcomeBreakdown(t) ? h('p', { class: 'hint sum-outcome' }, `営業回数 ${t.trips}回の${outcomeBreakdown(t)}（金額なし）`) : null,
       calendar(m),
       t.shifts ? h('div', { class: 'export-row' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadMonthCsv(m) }, '📄 月のCSVを保存')) : null,
       t.shifts || t.trips || m.goal.revenue_goal != null || m.goal.planned_shifts != null
         ? h('button', { class: 'link danger purge-link', type: 'button', onclick: () => purgeMonth(m) }, `🗑 ${ymLabel(m.ym)}分の記録をすべて削除`) : null,
-      h('p', { class: 'hint sum-defs' }, `締め日で区切り、出庫した日で数えます（締め日は運行管理者が決めます）。売上＝${m.defs.sales}、営業収入＝${m.defs.revenue}。この画面は本人だけが見られます（運行管理者・オペレーターには見えません）。`));
+      h('p', { class: 'hint sum-defs' }, nm
+        ? '締め日で区切り、出庫した日で数えます（締め日は運行管理者が決めます）。この画面は本人だけが見られます（運行管理者・オペレーターには見えません）。'
+        : `締め日で区切り、出庫した日で数えます（締め日は運行管理者が決めます）。売上＝${m.defs.sales}、営業収入＝${m.defs.revenue}。この画面は本人だけが見られます（運行管理者・オペレーターには見えません）。`));
   }
 
   function goalBlock(g, t) {
@@ -3236,11 +3296,12 @@ function viewDuty(view) {
   // カレンダー（日曜はじまり）。営業収入が多い日ほど濃い緑。押すとその日の勤務を開く
   // 締め日で区切った期間（例：10/21〜11/20）を並べる。期間の最初の日と、各月の1日は「11/1」のように月も出す
   function calendar(m) {
+    const nm = noMoney();
     const ymd = (d) => `${d.getFullYear()}-${pad2d(d.getMonth() + 1)}-${pad2d(d.getDate())}`;
     const [fy, fm, fd] = m.period_from.split('-').map(Number);
     const start = new Date(fy, fm - 1, fd);
     const byDate = Object.fromEntries(m.days.map((d) => [d.date, d]));
-    const max = Math.max(0, ...m.days.map((d) => d.revenue));
+    const max = Math.max(0, ...m.days.map((d) => (nm ? d.trips : d.revenue)));
     const cells = [];
     for (let i = 0; i < start.getDay(); i++) cells.push(h('span', { class: 'cal-cell blank' }));
     for (let cur = new Date(start); ymd(cur) <= m.period_to; cur.setDate(cur.getDate() + 1)) {
@@ -3250,18 +3311,19 @@ function viewDuty(view) {
       const d = byDate[date];
       const dow = cur.getDay();
       const dayText = date === m.period_from || day === 1 ? `${mo}/${day}` : String(day);
-      const level = d ? (max > 0 && d.revenue > 0 ? Math.max(1, Math.ceil((d.revenue / max) * 4)) : 1) : 0;
+      const val = d ? (nm ? d.trips : d.revenue) : 0;
+      const level = d ? (max > 0 && val > 0 ? Math.max(1, Math.ceil((val / max) * 4)) : 1) : 0;
       const cls = 'cal-cell' + (level ? ` worked l${level}` : '') + (date === m.today ? ' today' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
-      const label = `${mo}月${day}日` + (d ? `　営業収入 ${d.revenue.toLocaleString()}円・${d.trips}回` : '　勤務なし');
+      const label = `${mo}月${day}日` + (d ? (nm ? `　営業 ${d.trips}回` : `　営業収入 ${d.revenue.toLocaleString()}円・${d.trips}回`) : '　勤務なし');
       cells.push(d
         ? h('button', { class: cls, type: 'button', 'aria-label': label, onclick: () => openDay(d) },
-          h('span', { class: 'cal-day' }, dayText), h('span', { class: 'cal-yen' }, d.revenue ? calYen(d.revenue) : '0'))
+          h('span', { class: 'cal-day' }, dayText), h('span', { class: 'cal-yen' }, nm ? `${d.trips}回` : d.revenue ? calYen(d.revenue) : '0'))
         : h('span', { class: cls, 'aria-label': label }, h('span', { class: 'cal-day' }, dayText)));
     }
     return h('div', { class: 'cal' },
       h('div', { class: 'cal-grid cal-head', 'aria-hidden': 'true' }, WEEK_JA.map((w, i) => h('span', { class: i === 0 ? 'sun' : i === 6 ? 'sat' : '' }, w))),
       h('div', { class: 'cal-grid' }, cells),
-      h('p', { class: 'hint cal-note' }, '数字は営業収入（4.5万＝45,000円台）。勤務した日を押すと、その日の内容を見られます。'));
+      h('p', { class: 'hint cal-note' }, nm ? '数字は営業回数。勤務した日を押すと、その日の内容を見られます。' : '数字は営業収入（4.5万＝45,000円台）。勤務した日を押すと、その日の内容を見られます。'));
   }
 
   // その日に勤務が2回以上あれば（日勤を2回など）、どれを開くか選ぶ
@@ -3272,8 +3334,8 @@ function viewDuty(view) {
       class: 'duty-row', type: 'button',
       onclick: (e) => { const dlg = e.currentTarget.closest('dialog'); dlg.close(); dlg.remove(); detailDialog(x); },
     }, h('span', { class: 'duty-row-date' }, `${dutyHM(x.started_at)}〜`),
-    h('span', { class: 'duty-row-time' }, yen(x.revenue)),
-    h('span', { class: 'duty-row-sub' }, `${x.trips}回・帰庫 ${x.ended_at ? dutyHM(x.ended_at) : '勤務中'}`)))),
+    h('span', { class: 'duty-row-time' }, noMoney() ? `営業 ${x.trips}回` : yen(x.revenue)),
+    h('span', { class: 'duty-row-sub' }, noMoney() ? `拘束 ${dutyDur(x.restraint_minutes)}・帰庫 ${x.ended_at ? dutyHM(x.ended_at) : '勤務中'}` : `${x.trips}回・帰庫 ${x.ended_at ? dutyHM(x.ended_at) : '勤務中'}`)))),
     (close) => [h('button', { class: 'btn primary', type: 'button', onclick: close }, '閉じる')], 'duty-dialog');
   }
 
@@ -3301,6 +3363,7 @@ function viewDuty(view) {
     if (!o) {
       setKids(box,
         h('h2', {}, '今日の勤務'),
+        profileLine(),
         h('button', { class: 'btn primary duty-big', type: 'button', onclick: startPress }, '🚕 出庫する'),
         h('p', { class: 'hint' }, `出庫時刻を入れると、帰庫期限を自動で出します（${data.work_type ? `${data.work_type}：` : ''}最大拘束時間 ${dutyDur(data.restraint_minutes)}）。オドメーターは入れなくてもかまいません。`),
         storageNote(),
@@ -3321,6 +3384,7 @@ function viewDuty(view) {
         o.odo_start != null ? h('span', {}, `メーター ${o.odo_start.toLocaleString()}km`) : null,
         h('span', {}, `拘束 ${dutyDur(o.worked_minutes)}`),
         h('span', {}, `休憩 ${dutyDur(o.break_minutes)}`)),
+      profileLine(),
       o.on_break ? h('p', { class: 'duty-onbreak' }, `☕ 休憩中（${dutyHM(lastBreak.started_at)}から）`) : null,
       // いちばんよく押す「営業開始・営業終了」を上に置く（iPhoneSE でも開いてすぐ押せる位置）
       tripBlock(),
@@ -3520,7 +3584,11 @@ function viewDuty(view) {
       const d = await post(action, pos);
       if (!d) return;
       if (action === 'trip_start') toast(d.trip && d.trip.start_address ? `営業開始：${shortAddr(d.trip.start_address)}` : '営業開始を記録しました');
-      if (action === 'trip_end' && d.ended_trip) settleDialog(d.ended_trip, true, null, !!pickKind);
+      if (action === 'trip_end' && d.ended_trip) {
+        // 金額を入力しないモードでは清算の入力は出さず、そのまま終了にする（キャンセル・誤操作の種類選びは従来どおり出す）
+        if (pickKind || !d.no_money) settleDialog(d.ended_trip, true, null, !!pickKind);
+        else toast('営業終了を記録しました');
+      }
     } finally {
       btn.disabled = false;
       btn.textContent = label;
@@ -3535,7 +3603,7 @@ function viewDuty(view) {
       return b;
     }
     const mins = Math.round((nowMs() - dutyDate(t.started_at).getTime()) / 60000);
-    const endBtn = h('button', { class: 'btn primary duty-big trip-end', type: 'button', onclick: () => tripPress('trip_end', endBtn) }, '💴 営業終了（清算）');
+    const endBtn = h('button', { class: 'btn primary duty-big trip-end', type: 'button', onclick: () => tripPress('trip_end', endBtn) }, noMoney() ? '🏁 営業終了' : '💴 営業終了（清算）');
     // 迎車のあとのキャンセル・メーターの押し間違い。営業を終えて、金額なしで記録する
     const cancelBtn = h('button', { class: 'btn ghost wide trip-cancel', type: 'button', onclick: () => tripPress('trip_end', cancelBtn, true) }, '🚫 キャンセル・メーター誤操作');
     return h('div', { class: 'trip-now' },
@@ -3553,6 +3621,7 @@ function viewDuty(view) {
   function tripList(trips = data.trips, onChange = null, sum = data.open_summary) {
     const done = trips.filter((t) => !t.open);
     if (!done.length) return null;
+    const nm = noMoney();
     const head = sum ? `営業収入 ${sum.revenue.toLocaleString()}円` : `運賃 ${done.reduce((s, t) => s + (t.fare || 0), 0).toLocaleString()}円`;
     // 並び順（新しい順／古い順）はボタンで切り替え、この端末で覚えておく。番号は営業した順の通し番号のまま
     const list = h('div', { class: 'duty-list trip-list' });
@@ -3567,14 +3636,17 @@ function viewDuty(view) {
     const tripRow = (t, no) => h('button', { class: 'duty-row trip-row', type: 'button', onclick: () => settleDialog(t, false, onChange) },
         h('span', { class: 'trip-no', title: `${no}番目の営業` }, no > 99 ? '99+' : String(no)),
         h('span', { class: 'duty-row-date' }, dutyHM(t.started_at)),
-        t.outcome ? h('span', { class: 'duty-row-time' }, h('span', { class: 'tag trip-outcome' }, tripOutcomeLabel(t))) : h('span', { class: 'duty-row-time' },
-          t.charge_cash != null || t.charge_uncollected != null ? `${t.total.toLocaleString()}円` : h('span', { class: 'trip-unset' }, '未入力'),
-          t.dispatch_type ? h('span', { class: 'tag soft' }, t.dispatch_type) : null,
-          dutyPayLabel(t) ? h('span', { class: 'tag soft' }, dutyPayLabel(t)) : null),
-        h('span', { class: 'duty-row-sub' }, [shortAddr(t.start_address), shortAddr(t.end_address)].filter(Boolean).join(' → ') || `${dutyHM(t.started_at)}〜${dutyHM(t.ended_at)}`));
+        t.outcome ? h('span', { class: 'duty-row-time' }, h('span', { class: 'tag trip-outcome' }, tripOutcomeLabel(t)))
+          : nm ? h('span', { class: 'duty-row-time' }, `${dutyHM(t.started_at)}〜${dutyHM(t.ended_at)}`,
+            t.dispatch_type ? h('span', { class: 'tag soft' }, t.dispatch_type) : null)
+          : h('span', { class: 'duty-row-time' },
+            t.charge_cash != null || t.charge_uncollected != null ? `${t.total.toLocaleString()}円` : h('span', { class: 'trip-unset' }, '未入力'),
+            t.dispatch_type ? h('span', { class: 'tag soft' }, t.dispatch_type) : null,
+            dutyPayLabel(t) ? h('span', { class: 'tag soft' }, dutyPayLabel(t)) : null),
+        h('span', { class: 'duty-row-sub' }, [shortAddr(t.start_address), shortAddr(t.end_address)].filter(Boolean).join(' → ') || (nm ? dutyDur(Math.round((dutyDate(t.ended_at).getTime() - dutyDate(t.started_at).getTime()) / 60000)) : `${dutyHM(t.started_at)}〜${dutyHM(t.ended_at)}`)));
     drawRows();
     return h('div', { class: 'stack' },
-      h('div', { class: 'trip-list-head' }, h('h3', {}, `営業の記録（${done.length}回・${head}）`), done.length > 1 ? orderBtn : null),
+      h('div', { class: 'trip-list-head' }, h('h3', {}, nm ? `営業の記録（${done.length}回）` : `営業の記録（${done.length}回・${head}）`), done.length > 1 ? orderBtn : null),
       list);
   }
 
@@ -3677,22 +3749,26 @@ function viewDuty(view) {
       kindNote.textContent = kind == null ? '記録の種類を選んでください。' : special ? '金額・支払い方法は入れません。営業回数に1件として数えます（売上・営業収入・実車時間には入りません）。' : '';
       kindNote.hidden = !kindNote.textContent;
     }
+    // 金額を入力しないモードでは、金額の入力欄（料金・内訳・チップ・指定料のトグル）は出さない。配車の種類は出す
+    const nmSettle = noMoney();
     setKids(paidPart, [
       h('h3', {}, '配車の種類'), dispatch.el,
-      h('div', { class: 'chip-group' }, fPickup, fTime, fCar),
-      h('h3', {}, '料金（お客様から頂いた総額）'),
-      h('label', { class: 'money-row charge-row' }, h('span', {}, '現収', h('small', {}, '💴 現金')), cashIn, h('span', {}, '円')),
-      h('label', { class: 'money-row charge-row' }, h('span', {}, '未収', h('small', {}, 'カード・券など')), uncIn, h('span', {}, '円')),
-      payBox,
-      h('p', { class: 'settle-total' }, '料金 合計 ', chargeTotal),
-      h('h3', {}, '料金の内訳'),
-      moneyRow('指定料他', desig), moneyRow('ETC', etc), moneyRow('その他', other),
-      h('p', { class: 'settle-fare' }, '運賃（自動計算） ', fareOut, h('small', {}, '＝料金−指定料他−ETC−その他')),
-      fareNote,
-      fees.pickup || fees.time || fees.car ? h('p', { class: 'hint settle-fee-note' }, '迎車・時間指定・車種指定を押すと、決められた額が「指定料他」に入ります。' + (fees.time_car_single && fees.time && fees.car ? '時間指定と車種指定が両方のときは、一方の料金だけ入ります。' : '')) : null,
-      h('h3', {}, 'チップ'),
-      moneyRow('チップ', tip),
-      h('p', { class: 'hint settle-fee-note' }, 'チップは料金・売上・営業収入には入れず、合計だけを集計・帳票に出します。'),
+      ...(nmSettle ? [] : [
+        h('div', { class: 'chip-group' }, fPickup, fTime, fCar),
+        h('h3', {}, '料金（お客様から頂いた総額）'),
+        h('label', { class: 'money-row charge-row' }, h('span', {}, '現収', h('small', {}, '💴 現金')), cashIn, h('span', {}, '円')),
+        h('label', { class: 'money-row charge-row' }, h('span', {}, '未収', h('small', {}, 'カード・券など')), uncIn, h('span', {}, '円')),
+        payBox,
+        h('p', { class: 'settle-total' }, '料金 合計 ', chargeTotal),
+        h('h3', {}, '料金の内訳'),
+        moneyRow('指定料他', desig), moneyRow('ETC', etc), moneyRow('その他', other),
+        h('p', { class: 'settle-fare' }, '運賃（自動計算） ', fareOut, h('small', {}, '＝料金−指定料他−ETC−その他')),
+        fareNote,
+        fees.pickup || fees.time || fees.car ? h('p', { class: 'hint settle-fee-note' }, '迎車・時間指定・車種指定を押すと、決められた額が「指定料他」に入ります。' + (fees.time_car_single && fees.time && fees.car ? '時間指定と車種指定が両方のときは、一方の料金だけ入ります。' : '')) : null,
+        h('h3', {}, 'チップ'),
+        moneyRow('チップ', tip),
+        h('p', { class: 'hint settle-fee-note' }, 'チップは料金・売上・営業収入には入れず、合計だけを集計・帳票に出します。'),
+      ]),
     ]);
     const content = h('div', { class: 'stack settle' },
       h('p', { class: 'settle-when' }, `${dutyMD(t.started_at)} ${dutyHM(t.started_at)}〜${dutyHM(t.ended_at)}`,
@@ -3748,7 +3824,7 @@ function viewDuty(view) {
       }, '保存'),
     ], 'duty-dialog settle-dialog');
     recalc();
-    if (justEnded && !pickKind) setTimeout(() => cashIn.focus(), 100);
+    if (justEnded && !pickKind && !nmSettle) setTimeout(() => cashIn.focus(), 100);
   }
 
   // 過去の勤務：勤務の内容と、その勤務の営業の一覧（営業はここから直せる）
@@ -3763,7 +3839,7 @@ function viewDuty(view) {
         h('p', { class: 'settle-when' }, `${dutyMD(x.started_at)} ${dutyHM(x.started_at)} 〜 ${dutyMD(x.ended_at)} ${dutyHM(x.ended_at)}`),
         h('p', { class: 'duty-weather-past' }, `天気：${x.weather ? `${DUTY_WEATHER_ICON[x.weather] || ''} ${x.weather}` : '未入力'}`,
           h('button', { class: 'link', type: 'button', onclick: () => weatherDialog(x, true, fill) }, x.weather ? '変更' : '選ぶ')),
-        summaryView(r.summary),
+        summaryView(r.summary, noMoney()),
         exportButtons(r),
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => { closeFn(); editDialog(x); } }, '出庫・帰庫・休憩を直す'),
         memoSection(r.memos, fill),
@@ -3887,7 +3963,7 @@ function viewDuty(view) {
       const dlg = openDialog('同じ日の勤務があります', h('div', { class: 'stack same-day' },
         h('p', {}, `${md} は、すでに次の勤務を記録しています。`),
         h('p', { class: 'same-day-prev' }, `${dutyHM(prev.started_at)} 出庫 〜 ${dutyHM(prev.ended_at)} 帰庫`, h('br'),
-          s ? `営業 ${s.trips}回・営業収入 ${yen(s.revenue)}` : ''),
+          s ? (noMoney() ? `営業 ${s.trips}回` : `営業 ${s.trips}回・営業収入 ${yen(s.revenue)}`) : ''),
         h('p', {}, '今回の出庫をどうしますか？'),
         h('button', { class: 'btn primary wide same-day-btn', type: 'button', onclick: () => pick('continue', () => close()) },
           '前回の続きとして記録する', h('small', {}, '前回の営業はそのまま。今回の営業を同じ日の記録に足していきます（帰庫から今回の出庫までは休憩として残します）')),
@@ -3923,7 +3999,7 @@ function viewDuty(view) {
           const local = dutyIsLocal();
           const sumDlg = openDialog('おつかれさまでした', h('div', { class: 'stack' },
             h('p', { class: 'settle-when' }, `${dutyMD(f.started_at)} ${dutyHM(f.started_at)} 〜 ${dutyMD(f.ended_at)} ${dutyHM(f.ended_at)}`),
-            summaryView(d.finished_summary),
+            summaryView(d.finished_summary, noMoney()),
             exportButtons({ duty: f, id: f.id }),
             local ? h('p', { class: 'hint' }, '閉じると、きょうの営業を含めたバックアップの保存に進みます。') : null),
           (c2) => [h('button', { class: 'btn primary', type: 'button', onclick: c2 }, local ? '閉じてバックアップへ' : '閉じる')], 'duty-dialog');

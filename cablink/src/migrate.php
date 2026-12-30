@@ -471,6 +471,11 @@ function migrations(): array
             add_column('trips', 'outcome', 'VARCHAR(20) NULL');
             add_column('trips', 'misop_items', 'VARCHAR(60) NULL');
         },
+        // Ver.0.43.0：金額を入力しない使い方（時間と位置だけ記録する乗務員向け。本人の設定）
+        //   users.nippou_no_money … 1＝金額を入力しない（営業終了で清算を出さず、一覧・集計も金額を出さない）
+        30 => function (): void {
+            add_column('users', 'nippou_no_money', 'SMALLINT NOT NULL DEFAULT 0');
+        },
     ];
 }
 

@@ -194,6 +194,8 @@ function duty_status(): array
         'trips' => ($curTrips = trips_for_duty($uid, $open)),
         'trip_options' => trip_options(),
         'storage' => duty_storage($uid),
+        // 金額を入力しない使い方（時間と位置だけ記録。本人の設定）
+        'no_money' => duty_no_money($uid),
         // みんなの通算出庫回数（このインストール全体の合計。乗務員の画面の下部に小さく出すだけ）
         'total_departures' => duty_departure_total(),
         // 休憩の通知：勤務形態の設定（分）と、次に休憩をすすめる時刻（休憩中・設定なしは null）
@@ -627,6 +629,27 @@ function duty_storage(int $userId): string
         return 'server'; // DB更新前
     }
     return $v === 'local' ? 'local' : 'server';
+}
+
+/** 金額を入力しない使い方（時間と位置だけ記録）かどうか（乗務員ごと。本人の設定） */
+function duty_no_money(int $userId): bool
+{
+    try {
+        $v = q('SELECT nippou_no_money FROM users WHERE id = ?', [$userId])->fetchColumn();
+    } catch (Throwable $e) {
+        return false; // DB更新前
+    }
+    return (int) $v === 1;
+}
+
+/** 金額を入力しない使い方の切り替え（本人の設定。記録そのものは変えない） */
+function duty_no_money_save(array $in): array
+{
+    $s = require_duty_crew();
+    $uid = (int) $s['id'];
+    $to = !empty($in['no_money']) ? 1 : 0;
+    q('UPDATE users SET nippou_no_money = ?, updated_at = ? WHERE id = ?', [$to, now(), $uid]);
+    return ['no_money' => $to === 1];
 }
 
 /** サーバーに営業・目標を置く設定のときだけ通す（スマホに保存する設定の乗務員の営業は、サーバーに書かない） */

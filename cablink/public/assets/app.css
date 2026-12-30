@@ -1386,3 +1386,5 @@ th .arrow { font-size: .7rem; opacity: .7; }
 .memo-rec-state { margin: 0; font-size: 1.2rem; font-weight: 700; }
 .memo-elapsed { font-variant-numeric: tabular-nums; }
 .duty-total-departures { text-align: right; margin: 0; }
+/* 勤務の画面に出す、所属と勤務形態（控えめに） */
+.profile-line { margin: 0; color: var(--muted); font-size: .88rem; }

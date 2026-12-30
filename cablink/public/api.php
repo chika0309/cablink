@@ -131,6 +131,7 @@ try {
         'duty_alarm_save' => fn($in) => duty_alarm_save($in),
         'duty_goal_save' => fn($in) => duty_goal_save($in),
         'duty_storage_save' => fn($in) => duty_storage_save($in),
+        'duty_no_money_save' => fn($in) => duty_no_money_save($in),
         'trip_geocode' => fn($in) => trip_geocode($in),
         'duty_weather' => fn($in) => duty_weather($in),
         'duty_weather_save' => fn($in) => duty_weather_save($in),

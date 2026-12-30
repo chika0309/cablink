@@ -155,6 +155,8 @@ function session_payload(?array $s): array
         'nippou_enabled' => $s['role'] === 'crew' && function_exists('nippou_enabled') && nippou_enabled(),
         // 乗務記録の営業・目標の保存場所（server／local）
         'nippou_storage' => $s['role'] === 'crew' && function_exists('duty_storage') ? duty_storage((int) $s['id']) : null,
+        // 金額を入力しない使い方（時間と位置だけ記録。本人の設定）
+        'nippou_no_money' => $s['role'] === 'crew' && function_exists('duty_no_money') ? duty_no_money((int) $s['id']) : null,
         'multi_office' => $multi,
         'office' => $officeId ? ['id' => $officeId, 'name' => (string) ($s['office_name'] ?? office_name($officeId))] : null,
         'offices' => $multi && is_staff($s['role']) ? array_map(fn($o) => ['id' => $o['id'], 'name' => $o['name']], offices_all()) : [],
